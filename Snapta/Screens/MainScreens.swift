@@ -272,7 +272,7 @@ struct KarutaLandingScreen: View {
                         }
 
                         VStack(spacing: 7) {
-                            Text(flow.learnedEntries.isEmpty ? "写真の札を作ろう" : "\(flow.learnedEntries.count)枚の札であそべるよ")
+                            Text(flow.learnedEntries.isEmpty ? "写真の札を作ろう" : "1回に\(min(flow.learnedEntries.count, KarutaGameViewModel.roundLimit))枚の札であそべるよ")
                                 .font(SnaptaTheme.mincho(22, weight: .semibold))
                             Text(flow.learnedEntries.isEmpty ? "ホームで言葉をさがして、写真をとってね。" : "読みを聞いて、写真と意味の札を横へ払おう！")
                                 .font(.system(size: 15, weight: .medium))

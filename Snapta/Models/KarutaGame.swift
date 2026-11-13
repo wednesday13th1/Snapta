@@ -69,7 +69,10 @@ struct KarutaGameResult {
 final class KarutaGameViewModel: ObservableObject {
     enum Phase { case listening, playing, transitioning, finished }
 
-    @Published private(set) var cards: [KarutaEntry]
+    static let roundLimit = 4
+
+    let cards: [KarutaEntry]
+    @Published private(set) var clearedCardIDs: Set<UUID> = []
     @Published private(set) var currentEntry: KarutaEntry
     @Published private(set) var phase: Phase = .listening
     @Published private(set) var records: [KarutaReactionRecord] = []
@@ -78,15 +81,16 @@ final class KarutaGameViewModel: ObservableObject {
     @Published private(set) var contactCardID: UUID?
 
     private let tracker = ReactionTimeTracker()
-    private var questionIndex = 0
     private var streak = 0
     private var pendingReaction: TimeInterval?
     private let historyKey = "snapta.karuta.reactions.v1"
 
     init(entries: [KarutaEntry], initialID: UUID) {
         let playable = entries.isEmpty ? [LearningFlow.starterEntries[0]] : entries
-        cards = playable
-        currentEntry = playable.first(where: { $0.id == initialID }) ?? playable[0]
+        let first = playable.first(where: { $0.id == initialID }) ?? playable[0]
+        let otherCards = playable.filter { $0.id != first.id }.shuffled()
+        cards = ([first] + otherCards.prefix(Self.roundLimit - 1)).shuffled()
+        currentEntry = first
     }
 
     var result: KarutaGameResult { .init(answers: records, attempts: attempts, bestStreak: bestStreak) }
@@ -126,13 +130,12 @@ final class KarutaGameViewModel: ObservableObject {
 
     func advanceAfterCorrectCard() {
         guard phase == .transitioning else { return }
-        questionIndex += 1
-        if questionIndex >= cards.count {
+        clearedCardIDs.insert(currentEntry.id)
+        guard let next = cards.first(where: { !clearedCardIDs.contains($0.id) }) else {
             phase = .finished
             return
         }
-        let remaining = cards.filter { candidate in !records.contains(where: { $0.entryID == candidate.id }) }
-        currentEntry = remaining.first ?? cards[questionIndex % cards.count]
+        currentEntry = next
         pendingReaction = nil
         phase = .listening
     }
@@ -147,35 +150,37 @@ final class KarutaGameViewModel: ObservableObject {
     }
 }
 
-struct KarutaBoardPlacement: Equatable {
-    let offset: CGSize
-    let rotation: Double
-}
+struct KarutaBoardLayout {
+    static let minimumCardHeight: CGFloat = 140
+    static let spacing: CGFloat = 12
 
-enum KarutaBoardLayout {
-    static func placements(count: Int, in size: CGSize, cardSize: CGSize) -> [KarutaBoardPlacement] {
-        guard count > 0 else { return [] }
-        let columns = count <= 4 ? 2 : 3
-        let rows = Int(ceil(Double(count) / Double(columns)))
-        let horizontalRoom = max(0, size.width - cardSize.width * CGFloat(columns))
-        let verticalRoom = max(0, size.height - cardSize.height * CGFloat(rows))
-        let xGap = min(20, horizontalRoom / CGFloat(max(columns - 1, 1)))
-        let yGap = min(22, verticalRoom / CGFloat(max(rows - 1, 1)))
-        let boardHeight = cardSize.height * CGFloat(rows) + yGap * CGFloat(rows - 1)
-        let topBias = max(4, (size.height - boardHeight) * 0.28)
+    let cardSize: CGSize
+    let centers: [CGPoint]
 
-        return (0..<count).map { index in
-            let row = index / columns
-            let column = index % columns
-            let cellsInRow = min(columns, count - row * columns)
-            let rowWidth = cardSize.width * CGFloat(cellsInRow) + xGap * CGFloat(cellsInRow - 1)
-            let deterministicX = CGFloat(((index * 17) % 7) - 3) * 1.35
-            let deterministicY = CGFloat(((index * 11) % 5) - 2) * 1.8
-            let x = (size.width - rowWidth) / 2 + CGFloat(column) * (cardSize.width + xGap)
-                + cardSize.width / 2 - size.width / 2 + deterministicX
-            let y = topBias + CGFloat(row) * (cardSize.height + yGap)
-                + cardSize.height / 2 - size.height / 2 + deterministicY
-            return KarutaBoardPlacement(offset: .init(width: x, height: y), rotation: Double((index * 13) % 9 - 4) / 2.2)
+    init(count: Int, size: CGSize) {
+        let columns = min(count, 2)
+        let rows = (count + 1) / 2
+        let availableWidth = size.width - Self.spacing * CGFloat(columns + 1)
+        let availableHeight = size.height - Self.spacing * CGFloat(rows + 1)
+        let width = max(1, min(144, availableWidth / CGFloat(columns)))
+        let height = max(1, min(width / 0.72, availableHeight / CGFloat(rows)))
+        let cardSize = CGSize(width: min(width, height * 0.72), height: height)
+        self.cardSize = cardSize
+
+        let boardHeight = height * CGFloat(rows) + Self.spacing * CGFloat(rows - 1)
+        centers = (0..<count).map { index in
+            let row = index / 2
+            let column = index % 2
+            let rowCount = min(columns, count - row * 2)
+            let stride = cardSize.width + Self.spacing
+            let x = size.width / 2 + (CGFloat(column) - CGFloat(rowCount - 1) / 2) * stride
+            let y = (size.height - boardHeight + height) / 2 + CGFloat(row) * (height + Self.spacing)
+            return CGPoint(x: x, y: y)
         }
+    }
+
+    static func minimumHeight(for count: Int) -> CGFloat {
+        let rows = CGFloat((count + 1) / 2)
+        return minimumCardHeight * rows + spacing * (rows + 1)
     }
 }

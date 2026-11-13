@@ -126,7 +126,7 @@ struct ContentView: View {
     }
 
     private func startKaruta() {
-        guard let first = flow.learnedEntries.first else { return }
+        guard let first = flow.learnedEntries.randomElement() else { return }
         flow.select(first)
         flow.go(.quiz)
     }

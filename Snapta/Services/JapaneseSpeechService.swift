@@ -35,7 +35,6 @@ final class JapaneseSpeechService: ObservableObject {
         stop()
 
         guard let japaneseVoice = AVSpeechSynthesisVoice(language: "ja-JP") else {
-            assertionFailure("A ja-JP speech voice is not installed on this device.")
             return false
         }
 

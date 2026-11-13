@@ -72,6 +72,7 @@ struct QuizScreen: View {
     @ObservedObject var flow: LearningFlow
     @StateObject private var speechService = JapaneseSpeechService()
     @StateObject private var game: KarutaGameViewModel
+    @State private var showsWrittenQuestion = false
     @AppStorage("snapta.karuta.isMuted") private var isMuted = false
 
     init(flow: LearningFlow) {
@@ -84,7 +85,7 @@ struct QuizScreen: View {
             if game.phase == .finished {
                 KarutaResultView(result: game.result, close: { flow.reset() })
             } else {
-                KarutaGameView(game: game, isMuted: $isMuted)
+                KarutaGameView(game: game, isMuted: $isMuted, showsWrittenQuestion: showsWrittenQuestion)
             }
         }
         .task(id: game.currentEntry.id) { await speakQuestion() }
@@ -97,19 +98,22 @@ struct QuizScreen: View {
     }
 
     private func speakQuestion() async {
+        showsWrittenQuestion = false
         guard !isMuted else {
             game.questionDidFinishSpeaking()
             return
         }
-        if await speechService.speakText(game.currentEntry.meaningText) {
-            game.questionDidFinishSpeaking()
-        }
+        let finished = await speechService.speakText(game.currentEntry.meaningText)
+        guard !Task.isCancelled else { return }
+        if !isMuted && !finished { showsWrittenQuestion = true }
+        game.questionDidFinishSpeaking()
     }
 }
 
 private struct KarutaGameView: View {
     @ObservedObject var game: KarutaGameViewModel
     @Binding var isMuted: Bool
+    let showsWrittenQuestion: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var collisionCardID: UUID?
@@ -139,7 +143,7 @@ private struct KarutaGameView: View {
                 }.accessibilityLabel(isMuted ? "音声をオンにする" : "音声をミュート")
             }.padding(.horizontal, 14).padding(.vertical, 2)
 
-            if isMuted {
+            if isMuted || showsWrittenQuestion {
                 Text(game.currentEntry.meaningText)
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(SnaptaTheme.ink.opacity(0.82))
@@ -152,43 +156,46 @@ private struct KarutaGameView: View {
                     .accessibilityLabel("問題、\(game.currentEntry.meaningText)")
             }
 
-            if showsIncorrectFeedback {
-                Label("もう一度考えてみよう", systemImage: "arrow.counterclockwise")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(SnaptaTheme.vermilion)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 9)
-                    .background(SnaptaTheme.paperLight, in: Capsule())
-                    .overlay(Capsule().stroke(SnaptaTheme.vermilion.opacity(0.35)))
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .accessibilityAddTraits(.isStaticText)
-            }
-
             GeometryReader { proxy in
-                let count = game.cards.count
-                let columns = count <= 4 ? 2 : 3
-                let rows = max(1, Int(ceil(Double(count) / Double(columns))))
-                let width = min((proxy.size.width - 28) / CGFloat(columns), 132)
-                let height = min(width / 0.67, (proxy.size.height - 18) / CGFloat(rows))
-                let cardSize = CGSize(width: min(width, height * 0.67), height: height)
-                let placements = KarutaBoardLayout.placements(count: count, in: proxy.size, cardSize: cardSize)
+                let minimumHeight = KarutaBoardLayout.minimumHeight(for: game.cards.count)
+                let boardSize = CGSize(width: proxy.size.width, height: max(proxy.size.height, minimumHeight))
+                let layout = KarutaBoardLayout(count: game.cards.count, size: boardSize)
 
-                ZStack {
-                    ForEach(Array(game.cards.enumerated()), id: \.element.id) { index, entry in
-                        KarutaInteractiveCard(
-                            entry: entry,
-                            size: cardSize,
-                            boardWidth: proxy.size.width,
-                            placement: placements[index],
-                            enabled: game.acceptsInput,
-                            reduceMotion: reduceMotion,
-                            collisionPulse: collisionCardID == entry.id,
-                            soundEnabled: !isMuted,
-                            touched: { game.cardTouched(entry) },
-                            submitted: { motion in handleSubmit(entry, motion: motion, index: index) }
-                        )
+                ScrollView {
+                    ZStack {
+                        ForEach(Array(game.cards.enumerated()), id: \.element.id) { index, entry in
+                            if !game.clearedCardIDs.contains(entry.id) {
+                                KarutaInteractiveCard(
+                                    entry: entry,
+                                    size: layout.cardSize,
+                                    boardWidth: boardSize.width,
+                                    enabled: game.acceptsInput,
+                                    reduceMotion: reduceMotion,
+                                    collisionPulse: collisionCardID == entry.id,
+                                    soundEnabled: !isMuted,
+                                    touched: { game.cardTouched(entry) },
+                                    submitted: { motion in handleSubmit(entry, motion: motion, index: index) }
+                                )
+                                .position(layout.centers[index])
+                            }
+                        }
                     }
-                }.frame(width: proxy.size.width, height: proxy.size.height)
+                    .frame(width: boardSize.width, height: boardSize.height)
+                }
+                .scrollDisabled(proxy.size.height >= minimumHeight)
+                .overlay(alignment: .top) {
+                    if showsIncorrectFeedback {
+                        Label("もう一度考えてみよう", systemImage: "arrow.counterclockwise")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(SnaptaTheme.vermilion)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 9)
+                            .background(SnaptaTheme.paperLight, in: Capsule())
+                            .overlay(Capsule().stroke(SnaptaTheme.vermilion.opacity(0.35)))
+                            .transition(.opacity)
+                            .allowsHitTesting(false)
+                    }
+                }
             }
         }
     }
@@ -196,6 +203,7 @@ private struct KarutaGameView: View {
     private func handleSubmit(_ entry: KarutaEntry, motion: KarutaCardMotion, index: Int) -> Bool? {
         guard let correct = game.submit(entry) else { return nil }
         if correct {
+            showsIncorrectFeedback = false
             if game.cards.count > 1 {
                 collisionCardID = game.cards[(index + (motion.direction > 0 ? 1 : game.cards.count - 1)) % game.cards.count].id
                 Task { @MainActor in
@@ -318,7 +326,6 @@ private struct KarutaInteractiveCard: View {
     let entry: KarutaEntry
     let size: CGSize
     let boardWidth: CGFloat
-    let placement: KarutaBoardPlacement
     let enabled: Bool
     let reduceMotion: Bool
     let collisionPulse: Bool
@@ -336,17 +343,17 @@ private struct KarutaInteractiveCard: View {
 
     private var border: Color {
         [SnaptaTheme.vermilion, SnaptaTheme.indigo, SnaptaTheme.moss,
-         Color(red: 0.42, green: 0.31, blue: 0.48), Color(red: 0.39, green: 0.28, blue: 0.20)][abs(entry.id.hashValue) % 5]
+         Color(red: 0.42, green: 0.31, blue: 0.48), Color(red: 0.39, green: 0.28, blue: 0.20)][abs(entry.id.hashValue % 5)]
     }
 
     var body: some View {
         KarutaCardView(entry: entry, border: border)
-            .frame(width: max(44, size.width - 18), height: max(66, size.height - 18))
+            .frame(width: size.width, height: size.height)
             .scaleEffect(displayState == .pressed || pressing ? 0.97 : 1)
             .shadow(color: SnaptaTheme.ink.opacity(displayState == .pressed || pressing ? 0.025 : 0.08), radius: displayState == .pressed || pressing ? 0.5 : 1.5, y: displayState == .pressed || pressing ? 0 : 1)
-            .rotationEffect(.degrees(placement.rotation + throwRotation + shake + (collisionPulse ? 1.4 : 0)))
-            .offset(x: placement.offset.width + settledOffset.width + drag.width + (collisionPulse ? 4 : 0),
-                    y: placement.offset.height + settledOffset.height + drag.height * 0.35)
+            .rotationEffect(.degrees(throwRotation + shake + (collisionPulse ? 1.4 : 0)))
+            .offset(x: settledOffset.width + drag.width + (collisionPulse ? 4 : 0),
+                    y: settledOffset.height + drag.height * 0.35)
             .opacity(opacity)
             .animation(.easeOut(duration: 0.1), value: pressing)
             .animation(.spring(response: 0.22, dampingFraction: 0.48), value: collisionPulse)
@@ -390,7 +397,7 @@ private struct KarutaInteractiveCard: View {
     private func flyAway(_ motion: KarutaCardMotion) {
         displayState = .flying
         // Trigger at the exact state change that starts the card's flight.
-            KarutaFeedback.correct(playSound: soundEnabled)
+        KarutaFeedback.correct(playSound: soundEnabled)
         if reduceMotion {
             withAnimation(.easeOut(duration: 0.2)) { settledOffset.width = motion.direction * 50; opacity = 0 }
         } else {
@@ -413,8 +420,7 @@ private struct KarutaInteractiveCard: View {
     private func tapCard() {
         guard enabled else { return }
         touched()
-        let direction: CGFloat = placement.offset.width < -8 ? -1 : 1
-        resolve(KarutaCardMotion(tapDirection: direction, boardWidth: boardWidth), pressDelay: true)
+        resolve(KarutaCardMotion(tapDirection: 1, boardWidth: boardWidth), pressDelay: true)
     }
     private func accessibilitySubmit() {
         guard enabled else { return }
