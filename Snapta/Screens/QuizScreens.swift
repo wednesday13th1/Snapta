@@ -69,10 +69,16 @@ struct SavedScreen: View {
 }
 
 struct QuizScreen: View {
+    private struct SpeechRequest: Equatable {
+        let entryID: UUID
+        let replayCount: Int
+    }
+
     @ObservedObject var flow: LearningFlow
     @StateObject private var speechService = JapaneseSpeechService()
     @StateObject private var game: KarutaGameViewModel
     @State private var showsWrittenQuestion = false
+    @State private var replayCount = 0
     @AppStorage("snapta.karuta.isMuted") private var isMuted = false
 
     init(flow: LearningFlow) {
@@ -85,10 +91,17 @@ struct QuizScreen: View {
             if game.phase == .finished {
                 KarutaResultView(result: game.result, close: { flow.reset() })
             } else {
-                KarutaGameView(game: game, isMuted: $isMuted, showsWrittenQuestion: showsWrittenQuestion)
+                KarutaGameView(
+                    game: game,
+                    isMuted: $isMuted,
+                    showsWrittenQuestion: showsWrittenQuestion,
+                    replayQuestion: { replayCount += 1 }
+                )
             }
         }
-        .task(id: game.currentEntry.id) { await speakQuestion() }
+        .task(id: SpeechRequest(entryID: game.currentEntry.id, replayCount: replayCount)) {
+            await speakQuestion()
+        }
         .onChange(of: isMuted) { _, muted in
             if muted {
                 speechService.stop()
@@ -114,6 +127,7 @@ private struct KarutaGameView: View {
     @ObservedObject var game: KarutaGameViewModel
     @Binding var isMuted: Bool
     let showsWrittenQuestion: Bool
+    let replayQuestion: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var collisionCardID: UUID?
@@ -122,22 +136,31 @@ private struct KarutaGameView: View {
 
     var body: some View {
         VStack(spacing: 3) {
-            HStack {
+            HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(game.phase == .listening ? "よく聞いて…" : "正しい札を見つけよう！")
-                        .font(SnaptaTheme.mincho(17, weight: .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.72)
+                        .font(SnaptaTheme.mincho(18, weight: .semibold))
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(voiceOver ? "札を選び、上にスワイプして答えます" : "札を横へすばやく払おう")
-                        .font(.system(size: 12, weight: .medium)).foregroundStyle(SnaptaTheme.ink.opacity(0.55))
+                        .font(.system(size: 13, weight: .medium)).foregroundStyle(SnaptaTheme.ink.opacity(0.55))
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .layoutPriority(1)
                 Spacer()
+                Button(action: replayQuestion) {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 16, weight: .semibold))
+                        .frame(width: 44, height: 44)
+                        .background(SnaptaTheme.paperLight, in: Circle())
+                }
+                .disabled(isMuted || game.phase == .transitioning)
+                .accessibilityLabel("問題の音声をもう一度聞く")
+
                 Button { isMuted.toggle() } label: {
                     Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                        .font(.system(size: 14)).frame(width: 36, height: 36)
+                        .font(.system(size: 16)).frame(width: 44, height: 44)
                         .foregroundStyle(isMuted ? SnaptaTheme.vermilion : SnaptaTheme.indigo)
                         .background(SnaptaTheme.paperLight, in: Circle())
                 }.accessibilityLabel(isMuted ? "音声をオンにする" : "音声をミュート")
@@ -145,7 +168,7 @@ private struct KarutaGameView: View {
 
             if isMuted || showsWrittenQuestion {
                 Text(game.currentEntry.meaningText)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(SnaptaTheme.ink.opacity(0.82))
                     .multilineTextAlignment(.center)
                     .lineLimit(3)
@@ -249,15 +272,15 @@ private struct KarutaCardView: View {
                             .font(.system(size: min(card.size.width * 0.38, 42), weight: .light))
                             .foregroundStyle(border.opacity(0.76))
                     }
-                }.frame(width: card.size.width, height: card.size.height * 0.64).clipped()
+                }.frame(width: card.size.width, height: card.size.height * 0.60).clipped()
                 VStack(spacing: 2) {
-                    Text(entry.reading).font(.system(size: 10, weight: .medium))
+                    Text(entry.reading).font(.system(size: 12, weight: .medium))
                         .foregroundStyle(SnaptaTheme.ink.opacity(0.48))
-                    Text(entry.word).font(SnaptaTheme.mincho(20, weight: .semibold))
+                    Text(entry.word).font(SnaptaTheme.mincho(22, weight: .semibold))
                         .foregroundStyle(SnaptaTheme.ink)
                 }
                 .lineLimit(1).minimumScaleFactor(0.62).padding(.horizontal, 7)
-                .frame(width: card.size.width, height: card.size.height * 0.36)
+                .frame(width: card.size.width, height: card.size.height * 0.40)
             }
         }
         .background(SnaptaTheme.paperLight).padding(4).background(.white).padding(5).background(border)
