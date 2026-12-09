@@ -477,7 +477,7 @@ private struct NotebookStudyCard: View {
     }
 }
 
-private struct WordDetailScreen: View {
+struct WordDetailScreen: View {
     @ObservedObject var flow: LearningFlow
     let entryID: UUID
     let close: () -> Void

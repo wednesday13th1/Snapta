@@ -81,15 +81,20 @@ struct QuizScreen: View {
     @State private var replayCount = 0
     @AppStorage("snapta.karuta.isMuted") private var isMuted = false
 
-    init(flow: LearningFlow) {
+    private let onFinish: (() -> Void)?
+
+    init(flow: LearningFlow, entries: [KarutaEntry]? = nil, onFinish: (() -> Void)? = nil) {
+        self.onFinish = onFinish
         self.flow = flow
-        _game = StateObject(wrappedValue: KarutaGameViewModel(entries: flow.learnedEntries, initialID: flow.currentEntryID))
+        _game = StateObject(wrappedValue: KarutaGameViewModel(entries: entries ?? flow.learnedEntries, initialID: flow.currentEntryID))
     }
 
     var body: some View {
         Group {
             if game.phase == .finished {
-                KarutaResultView(result: game.result, close: { flow.reset() })
+                KarutaResultView(result: game.result, close: {
+                    if let onFinish { onFinish() } else { flow.reset() }
+                })
             } else {
                 KarutaGameView(
                     game: game,
@@ -256,7 +261,7 @@ private struct KarutaGameView: View {
     }
 }
 
-private struct KarutaCardView: View {
+struct KarutaCardView: View {
     let entry: KarutaEntry
     let border: Color
 

@@ -1,14 +1,14 @@
 import SwiftUI
 
 private enum AppTab: String, CaseIterable {
-    case home = "ホーム"
+    case home = "Discover"
     case karuta = "カルタ"
     case add = "追加"
-    case notebook = "単語帳"
+    case notebook = "Collection"
 
     var icon: String {
         switch self {
-        case .home: "house.fill"
+        case .home: "sparkle.magnifyingglass"
         case .karuta: "rectangle.stack.fill"
         case .add: "plus"
         case .notebook: "book.closed.fill"
@@ -20,6 +20,7 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var dailyProgress: DailyProgressManager
     @StateObject private var flow: LearningFlow
+    @StateObject private var collection = CollectionStore()
     @State private var selectedTab: AppTab = .home
     @State private var showAddFlow = false
     @State private var showHomeLearningFlow = false
@@ -79,6 +80,9 @@ struct ContentView: View {
                 dismissButton: .default(Text("OK"))
             )
         }
+        .alert("保存について", isPresented: Binding(get: { collection.error != nil }, set: { if !$0 { collection.error = nil } })) {
+            Button("OK") { collection.error = nil }
+        } message: { Text(collection.error ?? "") }
         .onAppear { checkDailyProgress() }
         .onChange(of: selectedTab) { _, tab in
             if tab == .home { checkDailyProgress() }
@@ -91,18 +95,13 @@ struct ContentView: View {
     @ViewBuilder private var tabContent: some View {
         switch selectedTab {
         case .home:
-            HomeTabScreen(
-                flow: flow,
-                openKaruta: startKaruta,
-                openNotebook: { selectedTab = .notebook },
-                startLearning: { showHomeLearningFlow = true }
-            )
+            DiscoveryScreen(store: collection)
         case .karuta:
-            KarutaLandingScreen(flow: flow, start: startKaruta)
+            PlayHubScreen(flow: flow, start: startKaruta, openNotebook: { selectedTab = .notebook }, startLearning: { showHomeLearningFlow = true })
         case .add:
             Color.clear.onAppear { showAddFlow = true; selectedTab = .home }
         case .notebook:
-            NotebookScreen(flow: flow)
+            CollectionScreen(flow: flow, store: collection)
         }
     }
 
