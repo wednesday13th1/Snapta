@@ -16,7 +16,7 @@ struct TodayWordScreen: View {
                         } label: {
                             Text(entry.word)
                                 .font(SnaptaTheme.mincho(14, weight: .semibold))
-                                .padding(.horizontal, 14).frame(height: 38)
+                                .padding(.horizontal, 14).frame(minHeight: 44)
                                 .foregroundStyle(flow.currentEntryID == entry.id ? .white : SnaptaTheme.indigo)
                                 .background(flow.currentEntryID == entry.id ? SnaptaTheme.indigo : SnaptaTheme.paperLight)
                                 .clipShape(Capsule()).overlay(Capsule().stroke(SnaptaTheme.indigo.opacity(0.2)))
@@ -24,7 +24,7 @@ struct TodayWordScreen: View {
                     }
                     Button { showAddCard = true } label: {
                         Label("追加", systemImage: "plus").font(.system(size: 13, weight: .bold))
-                            .padding(.horizontal, 14).frame(height: 38)
+                            .padding(.horizontal, 14).frame(minHeight: 44)
                             .foregroundStyle(SnaptaTheme.vermilion).background(SnaptaTheme.paperLight)
                             .clipShape(Capsule()).overlay(Capsule().stroke(SnaptaTheme.vermilion.opacity(0.35)))
                     }
@@ -35,11 +35,7 @@ struct TodayWordScreen: View {
             PaperPanel {
                 VStack(spacing: 28) {
                     VStack(spacing: 8) {
-                        Text("8月31日  日曜日")
-                            .font(.system(size: 12, weight: .medium))
-                            .tracking(1)
-                            .foregroundStyle(SnaptaTheme.ink.opacity(0.5))
-                        Text("きょうの一枚")
+                        Text("今日のカード")
                             .font(SnaptaTheme.mincho(21, weight: .semibold))
                             .foregroundStyle(SnaptaTheme.ink)
                     }
@@ -49,7 +45,7 @@ struct TodayWordScreen: View {
                         .offset(y: appeared ? 0 : 10)
 
                     VStack(spacing: 10) {
-                        Text("ことばの意味")
+                        Text("意味")
                             .font(.system(size: 12, weight: .bold))
                             .tracking(2)
                             .foregroundStyle(SnaptaTheme.moss)
@@ -64,9 +60,9 @@ struct TodayWordScreen: View {
                     .background(SnaptaTheme.moss.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 6))
 
-                    PrimaryButton("撮って探す", icon: "camera.fill") { flow.go(.camera) }
+                    PrimaryButton("撮る", icon: "camera.fill") { flow.go(.camera) }
                     Button { flow.go(.flashcards) } label: {
-                        Label("単語帳をめくる", systemImage: "book.closed.fill")
+                        Label("単語帳", systemImage: "book.closed.fill")
                             .font(.system(size: 16, weight: .bold)).frame(maxWidth: .infinity).frame(height: 50)
                             .foregroundStyle(SnaptaTheme.indigo)
                             .overlay(RoundedRectangle(cornerRadius: 8).stroke(SnaptaTheme.indigo.opacity(0.4)))
@@ -105,7 +101,7 @@ private struct AddKarutaSheet: View {
                 ScrollView {
                     PaperPanel {
                         VStack(spacing: 18) {
-                            Text("新しいことば札")
+                            Text("カードを作る")
                                 .font(SnaptaTheme.mincho(25, weight: .semibold))
                             PhotosPicker(selection: $photoItem, matching: .images) {
                                 ZStack {
@@ -121,12 +117,12 @@ private struct AddKarutaSheet: View {
                                 }.clipShape(RoundedRectangle(cornerRadius: 6))
                             }
                             LabeledField(label: "ことば", placeholder: "例：屈折", text: $word)
-                            LabeledField(label: "よみかた", placeholder: "例：くっせつ", text: $reading)
+                            LabeledField(label: "読み", placeholder: "例：くっせつ", text: $reading)
                             LabeledField(label: "画像の名前", placeholder: "例：水の中のストロー", text: $imageTitle)
-                            LabeledField(label: "ことばの意味", placeholder: "短く、わかりやすい意味", text: $meaning)
-                            LabeledField(label: "短い説明（あれば）", placeholder: "もう少しくわしく", text: $explanation)
-                            LabeledField(label: "例文（あれば）", placeholder: "この言葉を使った短い文", text: $example)
-                            PrimaryButton("保存して意味を見る", icon: "plus") {
+                            LabeledField(label: "意味", placeholder: "短く、わかりやすい意味", text: $meaning)
+                            LabeledField(label: "説明（任意）", placeholder: "もう少しくわしく", text: $explanation)
+                            LabeledField(label: "例文（任意）", placeholder: "この言葉を使った短い文", text: $example)
+                            PrimaryButton("保存", icon: "plus") {
                                 guard let image else { return }
                                 flow.addEntry(word: word, reading: reading, imageTitle: imageTitle.isEmpty ? "登録した写真" : imageTitle, meaning: meaning, image: image, explanation: explanation, example: example)
                                 isPresented = false
@@ -137,7 +133,7 @@ private struct AddKarutaSheet: View {
                     }.padding(20)
                 }
             }
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("閉じる") { isPresented = false } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { IconAction("閉じる", systemImage: "xmark") { isPresented = false } } }
             .onChange(of: photoItem) { _, item in
                 Task {
                     if let data = try? await item?.loadTransferable(type: Data.self), let loaded = UIImage(data: data) {

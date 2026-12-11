@@ -11,7 +11,7 @@ struct FlashcardScreen: View {
     var body: some View {
         VStack(spacing: 18) {
             HStack(spacing: 10) {
-                Text("ことばの単語帳").font(SnaptaTheme.mincho(24, weight: .semibold))
+                Text("単語帳").font(SnaptaTheme.mincho(24, weight: .semibold))
                     .lineLimit(1).minimumScaleFactor(0.72)
                 Spacer()
                 Text("\(page + 1) / \(flow.entries.count)")
@@ -39,6 +39,9 @@ struct FlashcardScreen: View {
             .padding(.horizontal, 22)
             .frame(maxHeight: 500)
             .contentShape(Rectangle())
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(entry.word)
+            .accessibilityHint("タップで表裏を切り替え")
             .onTapGesture { withAnimation(.easeInOut(duration: 0.4)) { showBack.toggle() } }
             .gesture(DragGesture(minimumDistance: 30).onEnded { value in
                 if value.translation.width < -40 { changePage(by: 1) }
@@ -58,12 +61,11 @@ struct FlashcardScreen: View {
     @ViewBuilder
     private var navigationControls: some View {
         Button { changePage(by: -1) } label: { Image(systemName: "chevron.left").frame(width: 48, height: 48) }
+            .accessibilityLabel("前へ")
             .disabled(page == 0).opacity(page == 0 ? 0.3 : 1)
-        Text(showBack ? "タップでことばへ" : "タップで答えを見る")
-            .font(.system(size: 13, weight: .medium)).foregroundStyle(SnaptaTheme.ink.opacity(0.55))
-            .lineLimit(1).minimumScaleFactor(0.65)
-            .frame(maxWidth: .infinity)
+        Spacer()
         Button { changePage(by: 1) } label: { Image(systemName: "chevron.right").frame(width: 48, height: 48) }
+            .accessibilityLabel("次へ")
             .disabled(page == flow.entries.count - 1).opacity(page == flow.entries.count - 1 ? 0.3 : 1)
     }
 

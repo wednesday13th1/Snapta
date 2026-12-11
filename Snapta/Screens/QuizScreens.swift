@@ -3,10 +3,13 @@ import AVFoundation
 
 struct WordMeaningContent: View {
     let entry: KarutaEntry
+    var showsHeading = true
+    var showsImage = true
+    var showsDictionary = true
 
     var body: some View {
         VStack(spacing: 22) {
-            VStack(spacing: 8) {
+            if showsHeading { VStack(spacing: 8) {
                 if !entry.reading.isEmpty {
                     Text(entry.reading).font(.subheadline).foregroundStyle(SnaptaTheme.ink.opacity(0.6))
                 }
@@ -15,21 +18,28 @@ struct WordMeaningContent: View {
                     .foregroundStyle(SnaptaTheme.indigo)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-            }.frame(maxWidth: .infinity)
+            }.frame(maxWidth: .infinity) }
             VStack(alignment: .leading, spacing: 16) {
-                section("どんな意味かな？", text: entry.meaningText)
-                if let explanation = entry.explanationText { section("もう少し知ろう", text: explanation) }
-                if let example = entry.exampleText { section("使い方も見てみよう", text: "「\(example)」") }
+                section("意味", text: entry.meaningText)
+                if entry.explanationText != nil || entry.exampleText != nil || !(entry.note ?? "").isEmpty {
+                    DisclosureGroup("もっと見る") {
+                        VStack(alignment: .leading, spacing: 16) {
+                if let explanation = entry.explanationText { section("説明", text: explanation) }
+                if let example = entry.exampleText { section("例文", text: "「\(example)」") }
                 if let note = entry.note, !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    section("写真のメモ", text: note)
+                    section("メモ", text: note)
+                }
+                        }.padding(.vertical, 12)
+                    }.frame(minHeight: 44)
                 }
             }
-            if let image = entry.image {
+            if showsImage, let image = entry.image {
                 Image(uiImage: image).resizable().scaledToFit()
                     .frame(maxHeight: 150)
                     .clipShape(RoundedRectangle(cornerRadius: 5))
                     .accessibilityLabel("自分で見つけた\(entry.word)の写真")
             }
+            if showsDictionary, entry.dictionaryEntry != nil { DictionaryInfoView(entry: entry) }
         }
     }
 
@@ -48,18 +58,11 @@ struct SavedScreen: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 22) {
-                VStack(spacing: 10) {
-                    Text("まずは、この言葉を知ってみよう！")
-                        .font(SnaptaTheme.mincho(22, weight: .semibold))
-                        .foregroundStyle(SnaptaTheme.indigo)
-                    Text("意味や使い方を見てから、カルタに挑戦しよう。")
-                        .font(.subheadline).foregroundStyle(SnaptaTheme.ink.opacity(0.65))
-                }.multilineTextAlignment(.center)
                 PaperPanel { WordMeaningContent(entry: flow.currentEntry) }
             }.padding(.horizontal, 20).padding(.vertical, 24)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            PrimaryButton("意味がわかった！カルタへ", icon: "rectangle.stack.fill") {
+            PrimaryButton("遊ぶ", icon: "rectangle.stack.fill") {
                 flow.go(.quiz)
             }
             .padding(.horizontal, 20).padding(.vertical, 12)
@@ -145,12 +148,8 @@ private struct KarutaGameView: View {
         VStack(spacing: 3) {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(game.phase == .listening ? "よく聞いて…" : "正しい札を見つけよう！")
+                    Text(game.phase == .listening ? "聞いて…" : "札を選ぼう")
                         .font(SnaptaTheme.mincho(18, weight: .semibold))
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(voiceOver ? "札を選び、上にスワイプして答えます" : "札を横へすばやく払おう")
-                        .font(.system(size: 13, weight: .medium)).foregroundStyle(SnaptaTheme.ink.opacity(0.55))
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -215,7 +214,7 @@ private struct KarutaGameView: View {
                 .scrollDisabled(proxy.size.height >= minimumHeight)
                 .overlay(alignment: .top) {
                     if showsIncorrectFeedback {
-                        Label("もう一度考えてみよう", systemImage: "arrow.counterclockwise")
+                        Label("もう一度", systemImage: "arrow.counterclockwise")
                             .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(SnaptaTheme.vermilion)
                             .padding(.horizontal, 16)
@@ -507,14 +506,18 @@ private struct KarutaResultView: View {
         ScrollView {
             PaperPanel {
                 VStack(spacing: 18) {
-                    Text("きょうの記録").font(SnaptaTheme.mincho(27, weight: .semibold))
+                    Text("結果").font(SnaptaTheme.mincho(27, weight: .semibold))
                     HStack { metric("正解", "\(result.correctCount)枚"); metric("正答率", result.accuracy.formatted(.percent.precision(.fractionLength(0)))) }
+                    DisclosureGroup("詳しく見る") {
+                        VStack(spacing: 18) {
                     HStack { metric("平均", seconds(result.average)); metric("ベスト", seconds(result.best?.reactionTime ?? 0)) }
                     HStack { metric("連続正解", "\(result.bestStreak)回"); metric("速さ", ReactionSpeedEvaluator.evaluate(result.best?.reactionTime ?? 99).rawValue) }
-                    if let best = result.best { row("最も速く取れた札", "\(best.word)  \(seconds(best.reactionTime))") }
-                    if let slowest = result.slowest { row("まだ時間がかかる言葉", "\(slowest.word)  \(seconds(slowest.reactionTime))") }
-                    Text("速さは、言葉が見た瞬間に浮かぶようになった変化の目安です。")
+                    if let best = result.best { row("最速", "\(best.word)  \(seconds(best.reactionTime))") }
+                    if let slowest = result.slowest { row("ゆっくり", "\(slowest.word)  \(seconds(slowest.reactionTime))") }
+                    Text("速さは目安です。")
                         .font(.system(size: 13)).foregroundStyle(SnaptaTheme.ink.opacity(0.55)).multilineTextAlignment(.center)
+                        }.padding(.vertical, 12)
+                    }.frame(minHeight: 44)
                     PrimaryButton("おわる", icon: "checkmark", action: close)
                 }
             }.padding(20)

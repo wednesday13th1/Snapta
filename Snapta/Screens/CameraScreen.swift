@@ -10,17 +10,7 @@ struct CameraScreen: View {
             CameraPreviewPlaceholder().ignoresSafeArea(edges: .bottom)
             VStack {
                 WordCard(word: flow.word, reading: flow.currentEntry.reading, compact: true).padding(.top, 8)
-                Text("身の回りから「\(flow.word)」を見つけよう")
-                    .font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
-                    .lineLimit(2).minimumScaleFactor(0.75).multilineTextAlignment(.center)
-                    .padding(.horizontal, 18).padding(.vertical, 10)
-                    .background(.black.opacity(0.42), in: Capsule())
                 Spacer()
-                Text("その場で撮るか、アルバムから選んでね")
-                    .font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
-                    .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
-                    .padding(.horizontal, 16).padding(.vertical, 9)
-                    .background(.black.opacity(0.42), in: Capsule())
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 16) { photoChoiceButtons }
                     VStack(spacing: 12) { photoChoiceButtons }
@@ -43,10 +33,10 @@ struct CameraScreen: View {
 
     @ViewBuilder
     private var photoChoiceButtons: some View {
-        PhotoChoiceButton(title: "カメラで撮る", icon: "camera.fill", isShutter: true) {
+        PhotoChoiceButton(title: "撮る", icon: "camera.fill", isShutter: true) {
             pickerSource = UIImagePickerController.isSourceTypeAvailable(.camera) ? .camera : .library
         }
-        PhotoChoiceButton(title: "写真を選ぶ", icon: "photo.on.rectangle", isShutter: false) {
+        PhotoChoiceButton(title: "写真", icon: "photo.on.rectangle", isShutter: false) {
             pickerSource = .library
         }
     }

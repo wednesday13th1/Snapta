@@ -19,7 +19,7 @@ struct AddEntryScreen: View {
                             PaperPanel { PrimaryButton("AIで作る", icon: "sparkles") { route = "ai" } }
                             Spacer()
                         }.padding(20).frame(maxWidth: SnaptaSpacing.maxContentWidth).frame(maxWidth: .infinity)
-                    }.toolbar { ToolbarItem(placement: .cancellationAction) { Button("閉じる", action: close) } }
+                    }.toolbar { ToolbarItem(placement: .cancellationAction) { IconAction("閉じる", systemImage: "xmark", action: close) } }
                 }
             }
         }.tint(SnaptaTheme.indigo)
@@ -93,7 +93,7 @@ struct AIKarutaCreationScreen: View {
             JapaneseBackground {
                 ScrollView {
                     VStack(spacing: 20) {
-                        ScreenHeader(title: "AIでかるたを作る")
+                        ScreenHeader(title: "AIで作る")
                         if result == nil { input }
                         else { review }
                         if let error { Text(error).font(.subheadline).foregroundStyle(SnaptaTheme.vermilion).accessibilityAddTraits(.updatesFrequently) }
@@ -101,7 +101,7 @@ struct AIKarutaCreationScreen: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("閉じる") { cancelGeneration(); close() } }
+                ToolbarItem(placement: .cancellationAction) { IconAction("閉じる", systemImage: "xmark") { cancelGeneration(); close() } }
                 if result != nil { ToolbarItem(placement: .confirmationAction) { Button("作り直す") { cancelGeneration(); result = nil; drafts = []; history = []; savedMessage = nil; savedFolderID = nil } } }
             }
             .sheet(item: $pickerSource) { source in
@@ -116,7 +116,7 @@ struct AIKarutaCreationScreen: View {
             .fullScreenCover(isPresented: $showsGame) {
                 JapaneseBackground {
                     VStack {
-                        HStack { Spacer(); Button("閉じる", systemImage: "xmark") { showsGame = false }.frame(minHeight: 44) }.padding(.horizontal, 20)
+                        HStack { Spacer(); IconAction("閉じる", systemImage: "xmark") { showsGame = false }.frame(minHeight: 44) }.padding(.horizontal, 20)
                         QuizScreen(flow: flow, entries: playable, collection: store, onFinish: { showsGame = false })
                     }
                 }
@@ -130,7 +130,7 @@ struct AIKarutaCreationScreen: View {
                 Button { method = option } label: {
                     HStack {
                         Image(systemName: option == .theme ? "sparkles" : option == .photo ? "camera" : "folder")
-                        Text(option.rawValue); Spacer(); if method == option { Image(systemName: "checkmark") }
+                        Text(option == .theme ? "テーマ" : option == .photo ? "写真" : "フォルダ"); Spacer(); if method == option { Image(systemName: "checkmark") }
                     }.frame(minHeight: 44).padding(.horizontal, 16).background(SnaptaTheme.paperLight).foregroundStyle(SnaptaTheme.indigo)
                 }.buttonStyle(.plain).accessibilityAddTraits(method == option ? .isSelected : [])
             }
@@ -142,43 +142,43 @@ struct AIKarutaCreationScreen: View {
                     case .photo:
                         if let photo { Image(uiImage: photo).resizable().scaledToFit().frame(maxHeight: 180) }
                         Menu {
-                            if UIImagePickerController.isSourceTypeAvailable(.camera) { Button("カメラで撮る", systemImage: "camera") { pickerSource = .camera } }
-                            Button("写真を選ぶ", systemImage: "photo") { pickerSource = .library }
-                        } label: { Label(photo == nil ? "写真を選ぶ" : "写真を変更", systemImage: "photo").frame(minHeight: 44) }
-                        Text("写真は端末内で解析します。").font(.caption)
+                            if UIImagePickerController.isSourceTypeAvailable(.camera) { Button("撮る", systemImage: "camera") { pickerSource = .camera } }
+                            Button("写真", systemImage: "photo") { pickerSource = .library }
+                        } label: { Label(photo == nil ? "写真" : "変更", systemImage: "photo").frame(minHeight: 44) }
+                        Text("写真は自動公開されません").font(.caption)
                     case .collection:
                         Picker("フォルダ", selection: $selectedFolderID) {
-                            Text("すべてのカード").tag(nil as UUID?)
-                            ForEach(store.folders) { folder in Text(folder.name).tag(Optional(folder.id)) }
+                            Text("すべて").tag(nil as UUID?)
+                            ForEach(store.folders) { folder in Text(UICopy.folder(folder.name)).tag(Optional(folder.id)) }
                         }.frame(minHeight: 44)
-                        Text("\(contextCards.count)枚を手がかりに、未保存のことばを探します。").font(.caption)
+                        Text("\(contextCards.count)枚").font(.caption)
                     }
-                    DisclosureGroup("お好みで設定") {
+                    DisclosureGroup("設定") {
                         VStack {
-                            Picker("言語", selection: $language) { Text("日本語").tag("ja"); Text("English").tag("en") }
+                            Picker("言語", selection: $language) { Text("日本語").tag("ja"); Text("英語").tag("en") }.frame(minHeight: 44)
                             Picker("難易度", selection: $difficulty) {
                                 Text("すべて").tag(0); Text("初級").tag(1); Text("中級").tag(2); Text("上級").tag(3)
-                            }
-                            if difficulty != 0 { Text("難易度が未設定の語は、絞り込みから除外します。").font(.caption) }
-                            Picker("カード枚数", selection: $count) { ForEach([5, 10, 20, 30], id: \.self) { Text("\($0)枚").tag($0) } }
+                            }.frame(minHeight: 44)
+                            if difficulty != 0 { Text("未設定の語は対象外").font(.caption) }
+                            Picker("枚数", selection: $count) { ForEach([5, 10, 20, 30], id: \.self) { Text("\($0)枚").tag($0) } }.frame(minHeight: 44)
                         }.padding(.top, 12)
-                    }
+                    }.frame(minHeight: 44)
                 }
             }
             if generating {
-                ProgressView("ことばを探しています")
-                Button("生成をキャンセル") { cancelGeneration() }.frame(minHeight: 44)
-            } else { PrimaryButton("かるたを作る", icon: "sparkles", action: generate).disabled(!canGenerate) }
-            Text("収録辞書から選びます。意味・出典は未検証です。候補が足りない場合は、見つかった枚数だけ表示します。").font(.caption).foregroundStyle(SnaptaTheme.ink.opacity(0.6))
+                ProgressView("作成中…")
+                Button("中止") { cancelGeneration() }.frame(minHeight: 44)
+            } else { PrimaryButton("作る", icon: "sparkles", action: generate).disabled(!canGenerate) }
+            Text("意味・出典は未確認").font(.caption).foregroundStyle(SnaptaTheme.ink.opacity(0.6))
         }
     }
     private var review: some View {
         VStack(spacing: 16) {
             if let result {
-                HStack { Text("\(drafts.count)枚見つかりました / 希望\(result.requested)枚"); Spacer(); Text("採用 \(accepted.count)枚") }.font(.subheadline)
-                if !drafts.isEmpty { Text("意味・出典は未検証です。タップで内容を確認できます。").font(.caption).foregroundStyle(SnaptaTheme.vermilion) }
+                HStack { Text("\(drafts.count)枚 / \(result.requested)枚"); Spacer(); Text("採用 \(accepted.count)枚") }.font(.subheadline)
+                if !drafts.isEmpty { Text("意味・出典は未確認").font(.caption).foregroundStyle(SnaptaTheme.vermilion) }
                 if drafts.isEmpty {
-                    PaperPanel { Text(language == "ja" ? "関連する収録語が見つかりませんでした。植物・自然・気象・建築・文化・地学のテーマを試してみよう。" : "この辞書には英語の収録語がありません。日本語を選んでください。") }
+                    PaperPanel { Text(language == "ja" ? "見つかりません。テーマを変えてみよう。" : "英語の収録語はありません") }
                 }
                 if let current {
                     DiscoveryWordCard(entry: current.entry).frame(width: 250, height: 340)
@@ -192,15 +192,14 @@ struct AIKarutaCreationScreen: View {
                         .accessibilityAction { editing = current.entry }
                         .accessibilityAction(named: "採用") { decide(current.id, accepted: true) }
                         .accessibilityAction(named: "除外") { decide(current.id, accepted: false) }
-                    Text(current.candidate.reason).font(.caption).foregroundStyle(SnaptaTheme.moss)
                     HStack {
-                        Button("Undo", systemImage: "arrow.uturn.backward", action: undo).disabled(history.isEmpty)
-                        Button("除外", systemImage: "xmark") { decide(current.id, accepted: false) }
-                        Button("採用", systemImage: "checkmark") { decide(current.id, accepted: true) }
+                        IconAction("元に戻す", systemImage: "arrow.uturn.backward", action: undo).disabled(history.isEmpty)
+                        IconAction("除外", systemImage: "xmark") { decide(current.id, accepted: false) }
+                        IconAction("採用", systemImage: "checkmark") { decide(current.id, accepted: true) }
                     }.buttonStyle(.bordered).controlSize(.large)
                 } else if !drafts.isEmpty {
-                    Text("候補を確認しました").font(.headline)
-                    Button("Undo", systemImage: "arrow.uturn.backward", action: undo).frame(minHeight: 44).disabled(history.isEmpty)
+                    Text("確認完了").font(.headline)
+                    IconAction("元に戻す", systemImage: "arrow.uturn.backward", action: undo).frame(minHeight: 44).disabled(history.isEmpty)
                 }
                 if !accepted.isEmpty {
                     ScrollView(.horizontal) {
@@ -211,34 +210,34 @@ struct AIKarutaCreationScreen: View {
                         }
                     }
                 }
-                DisclosureGroup("使った手がかり・モデル") {
+                DisclosureGroup("作成について") {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(result.retrievalMethod)
+                        Text("辞書から関連することばを選びました。")
                         if let count = result.dictionaryCount { Text("検索対象: \(count.formatted())語") }
                         if let current, let predicted = current.candidate.categoryPrediction {
-                            Text("分類（試験モデル）: \(predicted)、分類スコア \((current.candidate.categoryScore ?? 0).formatted(.number.precision(.fractionLength(3))))")
+                            Text("分類（参考）: \(predicted)、スコア \((current.candidate.categoryScore ?? 0).formatted(.number.precision(.fractionLength(3))))")
                         }
                         ForEach(result.notices, id: \.self) { Text($0) }
-                        if !result.photoClues.isEmpty { Text("写真の手がかり: " + result.photoClues.joined(separator: "、")) }
-                        Text("マルチモーダルモデルが未導入の場合、写真は自動設定しません。候補の確認または写真追加ができます。")
-                        Button("公開カードの画像候補を探す（通信あり）") {
+                        if !result.photoClues.isEmpty { DisclosureGroup("写真の手がかり") { Text(result.photoClues.joined(separator: "、")) }.frame(minHeight: 44) }
+                        Text("自動照合がなくても、写真を確認して使えます。")
+                        Button("画像を探す（通信）") {
                             Task { await publicImages.load(); addPublicImageCandidates() }
                         }.frame(minHeight: 44)
                         if publicImages.loading { ProgressView() }
                         if let message = publicImages.message { Text(message) }
                     }.font(.caption).frame(maxWidth: .infinity, alignment: .leading)
-                }
+                }.frame(minHeight: 44)
                 if !drafts.isEmpty {
                     Menu {
-                        Button("新しいフォルダ") { saveFolderID = nil }
-                        ForEach(store.folders) { folder in Button(folder.name) { saveFolderID = folder.id } }
-                    } label: { Label(store.folders.first { $0.id == saveFolderID }?.name ?? "新しいフォルダ", systemImage: "folder").frame(minHeight: 44) }
+                        Button("新規フォルダ") { saveFolderID = nil }
+                        ForEach(store.folders) { folder in Button(UICopy.folder(folder.name)) { saveFolderID = folder.id } }
+                    } label: { Label(store.folders.first { $0.id == saveFolderID }.map { UICopy.folder($0.name) } ?? "新規フォルダ", systemImage: "folder").frame(minHeight: 44) }
                     if saveFolderID == nil { TextField("フォルダ名", text: $folderName).textFieldStyle(.roundedBorder).frame(minHeight: 44) }
-                    PrimaryButton("フォルダに保存", icon: "folder.badge.plus", action: save).disabled(accepted.isEmpty || (saveFolderID == nil && folderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
+                    PrimaryButton("保存", icon: "folder.badge.plus", action: save).disabled(accepted.isEmpty || (saveFolderID == nil && folderName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
                     if !playable.isEmpty {
-                        PrimaryButton("すぐ遊ぶ（\(playable.count)枚）", icon: "play.fill") { showsGame = true }.disabled(playable.count < KarutaGameViewModel.minimumCardCount)
+                        PrimaryButton("遊ぶ", icon: "play.fill") { showsGame = true }.disabled(playable.count < KarutaGameViewModel.minimumCardCount)
                     }
-                    if playable.count < KarutaGameViewModel.minimumCardCount { Text("写真のあるカードが2枚そろうと遊べます。「探してみよう」は写真を追加して完成させよう。").font(.caption) }
+                    if playable.count < KarutaGameViewModel.minimumCardCount { Text("写真が2枚必要です").font(.caption) }
                     if let savedMessage { Text(savedMessage).foregroundStyle(SnaptaTheme.moss).accessibilityAddTraits(.updatesFrequently) }
                 }
             }
@@ -326,6 +325,6 @@ struct AIKarutaCreationScreen: View {
     private func save() {
         let cards = accepted.map { PublicCard(entry: $0, creator: "あなた", language: $0.dictionaryEntry?.language ?? language, createdAt: .now, saves: 0, allowsRemix: false) }
         guard let id = store.saveBatch(cards, folderID: savedFolderID ?? saveFolderID, folderName: folderName) else { error = store.error ?? "保存できませんでした。"; return }
-        savedFolderID = id; savedMessage = "\(accepted.count)枚を保存しました。写真のないカードもCollectionから完成させられます。"
+        savedFolderID = id; savedMessage = "\(accepted.count)枚保存しました"
     }
 }

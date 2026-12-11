@@ -1,10 +1,10 @@
 import SwiftUI
 
 private enum AppTab: String, CaseIterable {
-    case home = "Discover"
+    case home = "見つける"
     case karuta = "カルタ"
     case add = "追加"
-    case notebook = "Collection"
+    case notebook = "コレクション"
 
     var icon: String {
         switch self {
@@ -25,6 +25,8 @@ struct ContentView: View {
     @State private var showAddFlow = false
     @State private var showHomeLearningFlow = false
     @State private var showAddedMessage = false
+    @AppStorage("snapta.interface.tutorial.v1") private var hasSeenControls = false
+    @State private var showsControls = false
     @State private var dailySummary: DailySummary?
 
     init() {
@@ -43,9 +45,12 @@ struct ContentView: View {
             }
         }
         .tint(SnaptaTheme.indigo)
+        .environment(\.openControlsHelp, { showsControls = true })
+        .sheet(isPresented: Binding(get: { showsControls && dailySummary == nil }, set: { showsControls = $0 }), onDismiss: { hasSeenControls = true }) { ControlsTutorial { showsControls = false } }
+        .task { if !hasSeenControls { showsControls = true } }
         .overlay(alignment: .top) {
             if showAddedMessage {
-                Text("カルタに追加したよ！")
+                Text("保存しました")
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(SnaptaTheme.indigo)
                     .padding(14).background(SnaptaTheme.paperLight, in: Capsule())
@@ -76,7 +81,7 @@ struct ContentView: View {
         .alert(item: $dailySummary) { summary in
             Alert(
                 title: Text("昨日の記録"),
-                message: Text("昨日は\(summary.registeredCount)個の単語が登録されました"),
+                message: Text("\(summary.registeredCount)枚追加"),
                 dismissButton: .default(Text("OK"))
             )
         }

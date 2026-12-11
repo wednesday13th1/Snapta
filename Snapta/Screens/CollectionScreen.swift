@@ -4,6 +4,7 @@ struct CollectionScreen: View {
     @ObservedObject var flow: LearningFlow
     @ObservedObject var store: CollectionStore
     var discover: () -> Void = {}
+    @Environment(\.openControlsHelp) private var openControlsHelp
     @State private var showsSearch = false
     @State private var cardFilter = "すべて"
     @State private var showsGeneration = false
@@ -31,7 +32,7 @@ struct CollectionScreen: View {
     }
     private let allCardsID = UUID(uuidString: "53544152-5441-4000-9000-000000000001")!
     private var currentFolder: CardFolder? {
-        if folderID == allCardsID { return CardFolder(id: allCardsID, name: "すべてのカード", cardIDs: Set(allCards.map(\.id))) }
+        if folderID == allCardsID { return CardFolder(id: allCardsID, name: "すべて", cardIDs: Set(allCards.map(\.id))) }
         return store.folders.first { $0.id == folderID }
     }
     private var visibleCards: [KarutaEntry] {
@@ -48,21 +49,22 @@ struct CollectionScreen: View {
                     VStack(alignment: .leading, spacing: 16) {
                         HStack {
                             if folderID != nil {
-                                Button { folderID = nil; search = ""; selected = []; selecting = false; showsSearch = false; cardFilter = "すべて" } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }.accessibilityLabel("Collectionに戻る")
+                                Button { folderID = nil; search = ""; selected = []; selecting = false; showsSearch = false; cardFilter = "すべて" } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }.accessibilityLabel("コレクションに戻る")
                             }
-                            ScreenHeader(title: currentFolder?.name ?? "Collection")
+                            ScreenHeader(title: currentFolder.map { UICopy.folder($0.name) } ?? "コレクション")
                             if let folder = currentFolder {
                                 ShareLink(item: shareText(folder)) { Image(systemName: "square.and.arrow.up").frame(width: 44, height: 44) }.accessibilityLabel("フォルダを共有")
                                 Menu {
                                     if folder.id != allCardsID { Button("名前を変更", systemImage: "pencil") { renaming = folder.id; name = folder.name; naming = true } }
-                                    Button("関連カードを増やす", systemImage: "sparkles") { showsGeneration = true }
-                                    Button("カードを選択", systemImage: "checkmark.circle") { selecting = true }
+                                    Button("関連カード", systemImage: "sparkles") { showsGeneration = true }
+                                    Button("選択", systemImage: "checkmark.circle") { selecting = true }
                                     Button("単語帳", systemImage: "book.closed") { showNotebook = true }
+                                    Button("操作ガイド", systemImage: "questionmark.circle", action: openControlsHelp)
                                 } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44) }.accessibilityLabel("フォルダの操作")
                             } else {
                                 Menu { Button("単語帳", systemImage: "book.closed") { showNotebook = true } } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44) }.accessibilityLabel("その他")
                             }
-                            Button { if currentFolder == nil { renaming = nil; name = ""; naming = true } else if folderID == allCardsID { discover() } else { addingCards = true } } label: { Image(systemName: "plus").frame(width: 44, height: 44) }.accessibilityLabel(currentFolder == nil ? "フォルダを作成" : "カードを追加")
+                            Button { if currentFolder == nil { renaming = nil; name = ""; naming = true } else if folderID == allCardsID { discover() } else { addingCards = true } } label: { Image(systemName: "plus").frame(width: 44, height: 44) }.accessibilityLabel(currentFolder == nil ? "フォルダを作成" : "追加")
                         }
                         if folderID == nil { foldersSection }
                         if currentFolder != nil {
@@ -73,20 +75,20 @@ struct CollectionScreen: View {
                                 if selecting { Button("完了") { selecting = false; selected = [] }.frame(minHeight: 44) }
                             }
                             if !folderPlayable.isEmpty {
-                                PrimaryButton("このかるたで遊ぶ", icon: "play.fill") { play(folderPlayable) }
+                                PrimaryButton("遊ぶ", icon: "play.fill") { play(folderPlayable) }
                                     .disabled(folderPlayable.count < KarutaGameViewModel.minimumCardCount)
                                     .accessibilityHint("2枚以上で遊べます")
                             }
                             Picker("カードの状態", selection: $cardFilter) {
                                 ForEach(["すべて", "完成済み", "探してみよう"], id: \.self) { Text($0).tag($0) }
-                            }.pickerStyle(.segmented)
+                            }.pickerStyle(.segmented).frame(minHeight: 44)
                             if showsSearch { TextField("フォルダ内の単語を検索", text: $search).textFieldStyle(.roundedBorder).frame(minHeight: 44) }
                         if selecting { selectionActions }
                         if visibleCards.isEmpty {
                             PaperPanel {
                                 VStack(spacing: 12) {
-                                    Text(!search.isEmpty ? "検索結果がありません" : cardFilter == "すべて" ? "まだカードがありません" : "この状態のカードはありません")
-                                    if search.isEmpty { Button("カードを探す", action: discover).frame(minHeight: 44) }
+                                    Text(!search.isEmpty ? "見つかりません" : cardFilter == "すべて" ? "カードはありません" : "該当なし")
+                                    if search.isEmpty { Button("探す", action: discover).frame(minHeight: 44) }
                                 }
                             }
                         } else {
@@ -102,7 +104,7 @@ struct CollectionScreen: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showNotebook) {
                 NavigationStack { JapaneseBackground { NotebookScreen(flow: flow) }
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { showNotebook = false } } } }
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { IconAction("閉じる", systemImage: "xmark") { showNotebook = false } } } }
             }
             .sheet(isPresented: $showsGeneration) {
                 AIKarutaCreationScreen(flow: flow, store: store, folderID: folderID == allCardsID ? nil : folderID, close: { showsGeneration = false })
@@ -115,8 +117,8 @@ struct CollectionScreen: View {
                 } else {
                     NavigationStack {
                         JapaneseBackground { ScrollView { PaperPanel { WordMeaningContent(entry: entry) }.padding(20) } }
-                            .navigationTitle("ことばの詳細").navigationBarTitleDisplayMode(.inline)
-                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { detail = nil } } }
+                            .navigationTitle("詳細").navigationBarTitleDisplayMode(.inline)
+                            .toolbar { ToolbarItem(placement: .confirmationAction) { IconAction("閉じる", systemImage: "xmark") { detail = nil } } }
                     }
                 }
             }
@@ -124,7 +126,7 @@ struct CollectionScreen: View {
             .fullScreenCover(isPresented: $showGame) {
                 JapaneseBackground {
                     VStack {
-                        HStack { Spacer(); Button("閉じる", systemImage: "xmark") { showGame = false } }.padding()
+                        HStack { Spacer(); IconAction("閉じる", systemImage: "xmark") { showGame = false } }.padding()
                         QuizScreen(flow: flow, entries: gameCards, collection: store, onFinish: { showGame = false })
                     }
                 }
@@ -138,7 +140,7 @@ struct CollectionScreen: View {
             }
             .confirmationDialog(moving ? "移動先" : "追加先", isPresented: $destination, titleVisibility: .visible) {
                 ForEach(store.folders) { folder in
-                    Button(folder.name) {
+                    Button(UICopy.folder(folder.name)) {
                         store.add(selected, to: folder.id, movingFrom: moving && folderID != allCardsID ? folderID : nil)
                         selected = []; selecting = false
                     }
@@ -154,7 +156,7 @@ struct CollectionScreen: View {
     }
     private var foldersSection: some View {
         VStack(spacing: 16) {
-            if allCards.isEmpty { Button("カードを探す", action: discover).frame(minHeight: 44) }
+            if allCards.isEmpty { Button("探す", action: discover).frame(minHeight: 44) }
             if selectingFolders {
                 HStack {
                     Button("完了") { selectingFolders = false; folderSelection = [] }.frame(minHeight: 44)
@@ -174,7 +176,7 @@ struct CollectionScreen: View {
                         if let entry = allCards.first {
                             KarutaCardView(entry: entry, border: SnaptaTheme.moss).frame(height: 190).accessibilityHidden(true)
                         } else { Image(systemName: "rectangle.stack").font(.largeTitle).frame(maxWidth: .infinity).frame(height: 190).background(SnaptaTheme.paperLight) }
-                        Text("すべてのカード").font(.headline)
+                        Text("すべて").font(.headline)
                         Text("\(allCards.count)枚").font(.caption)
                     }.foregroundStyle(SnaptaTheme.ink)
                 }.buttonStyle(.plain)
@@ -190,7 +192,7 @@ struct CollectionScreen: View {
                             } else {
                                 Image(systemName: "folder").font(.largeTitle).frame(maxWidth: .infinity).frame(height: 190).background(SnaptaTheme.paperLight)
                             }
-                            Text(folder.name).font(.headline)
+                            Text(UICopy.folder(folder.name)).font(.headline)
                             Text("\(allCards.filter { folder.cardIDs.contains($0.id) }.count)枚").font(.caption)
                         }.foregroundStyle(SnaptaTheme.ink)
                             .overlay(alignment: .topTrailing) {
@@ -204,7 +206,7 @@ struct CollectionScreen: View {
                             Button("複数選択", systemImage: "checkmark.circle") { selectingFolders = true; folderSelection = [folder.id] }
                             if index > 1 { Button("上へ", systemImage: "arrow.up") { store.reorder(from: IndexSet(integer: index), to: index - 1) } }
                             if index > 0 && index < store.folders.count - 1 { Button("下へ", systemImage: "arrow.down") { store.reorder(from: IndexSet(integer: index), to: index + 2) } }
-                            if index > 0 { Button("フォルダを削除（カードは残す）", systemImage: "trash", role: .destructive) { store.deleteFolder(folder.id) } }
+                            if index > 0 { Button("フォルダを削除", systemImage: "trash", role: .destructive) { store.deleteFolder(folder.id) } }
                         }
                 }
             }
@@ -236,11 +238,6 @@ struct CollectionScreen: View {
             }
         } label: {
             DiscoveryWordCard(entry: entry).frame(height: 225)
-                .overlay(alignment: .topLeading) {
-                    if OfficialStarterDeck.cards.contains(where: { $0.id == entry.id }) {
-                        Text("公式").font(.caption2.bold()).padding(6).background(SnaptaTheme.paperLight, in: Capsule()).padding(8)
-                    }
-                }
                 .overlay(alignment: .topTrailing) {
                     if selecting { Image(systemName: selected.contains(entry.id) ? "checkmark.circle.fill" : "circle").padding(8).background(SnaptaTheme.paperLight, in: Circle()) }
                 }
@@ -249,13 +246,13 @@ struct CollectionScreen: View {
             .contextMenu {
                 ShareLink(item: entry.sharingText) { Label("共有", systemImage: "square.and.arrow.up") }
                 Button("複数選択", systemImage: "checkmark.circle") { selecting = true; selected = [entry.id] }
-                Button("フォルダに追加", systemImage: "folder.badge.plus") { selected = [entry.id]; moving = false; destination = true }
+                Button("追加", systemImage: "folder.badge.plus") { selected = [entry.id]; moving = false; destination = true }
                 if let folderID, folderID != allCardsID {
-                    Button("別フォルダへ移動", systemImage: "folder") { selected = [entry.id]; moving = true; destination = true }
-                    Button("カバーに設定", systemImage: "photo") { store.setCover(entry.id, folderID: folderID) }
-                    Button("このフォルダから外す", systemImage: "minus.circle", role: .destructive) { store.remove([entry.id], from: folderID) }
+                    Button("移動", systemImage: "folder") { selected = [entry.id]; moving = true; destination = true }
+                    Button("カバーにする", systemImage: "photo") { store.setCover(entry.id, folderID: folderID) }
+                    Button("外す", systemImage: "minus.circle", role: .destructive) { store.remove([entry.id], from: folderID) }
                 } else {
-                    Button("コレクションから削除", systemImage: "trash", role: .destructive) { delete([entry.id]) }
+                    Button("カードを削除", systemImage: "trash", role: .destructive) { delete([entry.id]) }
                 }
             }
     }
@@ -265,7 +262,7 @@ struct CollectionScreen: View {
     private var addCardsSheet: some View {
         NavigationStack {
             List {
-                Button("カードを探す", systemImage: "sparkle.magnifyingglass") { addingCards = false; discover() }.frame(minHeight: 44)
+                Button("探す", systemImage: "sparkle.magnifyingglass") { addingCards = false; discover() }.frame(minHeight: 44)
                 ForEach(allCards) { entry in
                 Button {
                     guard let folderID else { return }
@@ -277,7 +274,7 @@ struct CollectionScreen: View {
                     }
                 }
             }
-            }.navigationTitle("カードを追加")
+            }.navigationTitle("追加")
                 .toolbar { ToolbarItem(placement: .confirmationAction) { Button("完了") { addingCards = false } } }
         }.tint(SnaptaTheme.indigo)
     }

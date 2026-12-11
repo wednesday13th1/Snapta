@@ -12,7 +12,7 @@ struct PlayHubScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button(showsHome ? "かるたへ" : "今日のことば", systemImage: showsHome ? "rectangle.stack" : "house") { showsHome.toggle() }
+                Button(showsHome ? "カルタ" : "今日のカード", systemImage: showsHome ? "rectangle.stack" : "house") { showsHome.toggle() }.frame(minHeight: 44)
                 Spacer()
             }.padding(.horizontal, 20).frame(minHeight: 44)
             if showsHome {
@@ -24,9 +24,9 @@ struct PlayHubScreen: View {
                             ScreenHeader(title: "カルタ")
                             PaperPanel {
                                 VStack(spacing: 16) {
-                                    Text("公式スターターかるた").font(SnaptaTheme.mincho(22, weight: .semibold))
-                                    Text("32枚のことばで遊んでみよう")
-                                    PrimaryButton("このかるたで遊ぶ", icon: "play.fill") { starterGame = true }
+                                    Text("公式カード").font(SnaptaTheme.mincho(22, weight: .semibold))
+                                    Text("32枚")
+                                    PrimaryButton("遊ぶ", icon: "play.fill") { starterGame = true }
                                 }
                             }
                         }.padding(20)
@@ -37,7 +37,7 @@ struct PlayHubScreen: View {
         .fullScreenCover(isPresented: $starterGame) {
             JapaneseBackground {
                 VStack {
-                    HStack { Spacer(); Button("閉じる", systemImage: "xmark") { starterGame = false }.frame(minHeight: 44) }.padding(.horizontal, 20)
+                    HStack { Spacer(); IconAction("閉じる", systemImage: "xmark") { starterGame = false }.frame(minHeight: 44) }.padding(.horizontal, 20)
                     QuizScreen(flow: flow, entries: OfficialStarterDeck.cards.map(\.entry), collection: collection, onFinish: { starterGame = false })
                 }
             }
