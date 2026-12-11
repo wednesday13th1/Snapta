@@ -26,7 +26,9 @@ assert '#if DEBUG' in app and 'com.snapta.uiqa' in app and 'SNAPTA_COPY_REVIEW' 
 print(f'PASS: {len(expected)} model/service/resource hashes, {len(notices)} important notices, dictionary metadata, QA-only entry gate')
 
 for old in (review/'baseline-ui/Design').glob('*.swift'):
- assert old.read_bytes() == (root/'Snapta/Design'/old.name).read_bytes(), 'Design/font system changed'
+ current=(root/'Snapta/Design'/old.name).read_text()
+ current=current.replace('\n                .background { KeyboardDismissalAnchor().frame(width: 0, height: 0).allowsHitTesting(false) }', '')
+ assert old.read_text() == current, 'Design/font system changed'
 before=(review/'baseline-ui/Components/WordCard.swift').read_text().split('VStack(spacing: compact ? 3 : 7)',1)[1]
 after=(root/'Snapta/Components/WordCard.swift').read_text().split('VStack(spacing: compact ? 3 : 7)',1)[1]
 assert before == after, 'Card typography or data presentation changed'

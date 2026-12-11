@@ -64,6 +64,7 @@ struct JapaneseBackground<Content: View>: View {
             SnaptaTheme.paper.ignoresSafeArea()
             SeigaihaPattern().ignoresSafeArea()
             content.buttonStyle(SnaptaTouchTargetStyle())
+                .background { KeyboardDismissalAnchor().frame(width: 0, height: 0).allowsHitTesting(false) }
         }
     }
 }
