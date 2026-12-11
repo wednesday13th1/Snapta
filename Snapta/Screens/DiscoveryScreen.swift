@@ -28,7 +28,7 @@ struct DiscoveryScreen: View {
         ScrollView {
             VStack(spacing: 16) {
                 HStack {
-                    ScreenHeader(title: "見つける")
+                    ScreenHeader(title: "探す")
                     Button { showsSearch.toggle() } label: { Image(systemName: "magnifyingglass").frame(width: 44, height: 44) }.accessibilityLabel("検索")
                     Menu {
                         Picker("カテゴリー", selection: $category) {
@@ -49,8 +49,8 @@ struct DiscoveryScreen: View {
                     ForEach(["For You", "Trending", "New"], id: \.self) { Text(UICopy.feed($0)).tag($0) }
                 }.pickerStyle(.segmented).frame(minHeight: 44)
                 if service.loading { ProgressView().padding() }
-                if let message = service.message {
-                    Text(message.contains("読み込め") ? "通信エラー" : "公開カードは準備中").font(.caption).foregroundStyle(SnaptaTheme.ink.opacity(0.6))
+                if let message = service.message, message.contains("読み込め") {
+                    Text("通信エラー").font(.caption).foregroundStyle(SnaptaTheme.ink.opacity(0.6))
                 }
                 if let card = feed.first {
                     VStack(spacing: 12) {
@@ -137,7 +137,7 @@ struct DiscoveryScreen: View {
                             }
                         }.padding(20)
                     }
-                }.navigationTitle("ことばの詳細").navigationBarTitleDisplayMode(.inline)
+                }.navigationTitle("詳細").navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { IconAction("閉じる", systemImage: "xmark") { detail = nil } } }
             }.tint(SnaptaTheme.indigo)
         }

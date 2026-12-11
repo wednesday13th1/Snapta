@@ -52,11 +52,14 @@ struct CollectionScreen: View {
                             if folderID != nil {
                                 Button { folderID = nil; search = ""; selected = []; selecting = false; showsSearch = false; cardFilter = "すべて" } label: { Image(systemName: "chevron.left").frame(width: 44, height: 44) }.accessibilityLabel("コレクションに戻る")
                             }
-                            ScreenHeader(title: currentFolder.map { UICopy.folder($0.name) } ?? "コレクション")
+                            ScreenHeader(title: currentFolder.map { UICopy.folder($0.name) } ?? "カード")
                             if let folder = currentFolder {
                                 ShareLink(item: shareText(folder)) { Image(systemName: "square.and.arrow.up").frame(width: 44, height: 44) }.accessibilityLabel("フォルダを共有")
                                 Menu {
-                                    if folder.id != allCardsID { Button("名前を変更", systemImage: "pencil") { renaming = folder.id; name = folder.name; naming = true } }
+                                    if folder.id != allCardsID {
+                                        Button("名前", systemImage: "pencil") { renaming = folder.id; name = folder.name; naming = true }
+                                        Button("削除", systemImage: "trash", role: .destructive) { store.deleteFolder(folder.id); folderID = nil }
+                                    }
                                     Button("関連カード", systemImage: "sparkles") { showsGeneration = true }
                                     Button("選択", systemImage: "checkmark.circle") { selecting = true }
                                     Button("単語帳", systemImage: "book.closed") { showNotebook = true }
@@ -80,12 +83,12 @@ struct CollectionScreen: View {
                                 if selecting { Button("完了") { selecting = false; selected = [] }.frame(minHeight: 44) }
                             }
                             if !folderPlayable.isEmpty {
-                                PrimaryButton("遊ぶ", icon: "play.fill") { play(folderPlayable) }
+                                PrimaryButton("あそぶ", icon: "play.fill") { play(folderPlayable) }
                                     .disabled(folderPlayable.count < KarutaGameViewModel.minimumCardCount)
                                     .accessibilityHint("2枚以上で遊べます")
                             }
                             Picker("カードの状態", selection: $cardFilter) {
-                                ForEach(["すべて", "完成済み", "探してみよう"], id: \.self) { Text($0).tag($0) }
+                                ForEach(["すべて", "完成済み", "探してみよう"], id: \.self) { Text(UICopy.cardFilter($0)).tag($0) }
                             }.pickerStyle(.segmented).frame(minHeight: 44)
                             if showsSearch { TextField("フォルダ内の単語を検索", text: $search).textFieldStyle(.roundedBorder).frame(minHeight: 44) }
                         if selecting { selectionActions }
@@ -93,7 +96,7 @@ struct CollectionScreen: View {
                             PaperPanel {
                                 VStack(spacing: 12) {
                                     Text(!search.isEmpty ? "見つかりません" : cardFilter == "すべて" ? "カードはありません" : "該当なし")
-                                    if search.isEmpty { Button("探す", action: discover).frame(minHeight: 44) }
+                                    if search.isEmpty { Button("探す", systemImage: "magnifyingglass", action: discover).frame(minHeight: 44) }
                                 }
                             }
                         } else {
@@ -136,12 +139,12 @@ struct CollectionScreen: View {
                     }
                 }
             }
-            .alert(renaming == nil ? "フォルダを作成" : "名前を変更", isPresented: $naming) {
+            .alert(renaming == nil ? "フォルダ" : "名前", isPresented: $naming) {
                 TextField("名前", text: $name)
                 Button("保存") {
                     if let renaming { store.rename(renaming, name: name) } else { store.createFolder(name) }
                 }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                Button("キャンセル", role: .cancel) {}
+                Button("やめる", role: .cancel) {}
             }
             .confirmationDialog(moving ? "移動先" : "追加先", isPresented: $destination, titleVisibility: .visible) {
                 ForEach(store.folders) { folder in
@@ -161,7 +164,7 @@ struct CollectionScreen: View {
     }
     private var foldersSection: some View {
         VStack(spacing: 16) {
-            if allCards.isEmpty { Button("探す", action: discover).frame(minHeight: 44) }
+            if allCards.isEmpty { Button("探す", systemImage: "magnifyingglass", action: discover).frame(minHeight: 44) }
             if selectingFolders {
                 HStack {
                     Button("完了") { selectingFolders = false; folderSelection = [] }.frame(minHeight: 44)
@@ -204,14 +207,14 @@ struct CollectionScreen: View {
                                 if selectingFolders { Image(systemName: folderSelection.contains(folder.id) ? "checkmark.circle.fill" : "circle").padding(12).background(SnaptaTheme.paperLight, in: Circle()) }
                             }
                     }.buttonStyle(.plain)
-                        .accessibilityLabel("\(folder.name)、\(allCards.filter { folder.cardIDs.contains($0.id) }.count)枚")
+                        .accessibilityLabel("\(UICopy.folder(folder.name))、\(allCards.filter { folder.cardIDs.contains($0.id) }.count)枚")
                         .contextMenu {
-                            Button("名前を変更", systemImage: "pencil") { renaming = folder.id; name = folder.name; naming = true }
+                            Button("名前", systemImage: "pencil") { renaming = folder.id; name = folder.name; naming = true }
                             ShareLink(item: shareText(folder)) { Label("共有", systemImage: "square.and.arrow.up") }
                             Button("複数選択", systemImage: "checkmark.circle") { selectingFolders = true; folderSelection = [folder.id] }
                             if index > 1 { Button("上へ", systemImage: "arrow.up") { store.reorder(from: IndexSet(integer: index), to: index - 1) } }
                             if index > 0 && index < store.folders.count - 1 { Button("下へ", systemImage: "arrow.down") { store.reorder(from: IndexSet(integer: index), to: index + 2) } }
-                            if index > 0 { Button("フォルダを削除", systemImage: "trash", role: .destructive) { store.deleteFolder(folder.id) } }
+                            if index > 0 { Button("削除", systemImage: "trash", role: .destructive) { store.deleteFolder(folder.id) } }
                         }
                 }
             }
@@ -254,10 +257,10 @@ struct CollectionScreen: View {
                 Button("追加", systemImage: "folder.badge.plus") { selected = [entry.id]; moving = false; destination = true }
                 if let folderID, folderID != allCardsID {
                     Button("移動", systemImage: "folder") { selected = [entry.id]; moving = true; destination = true }
-                    Button("カバーにする", systemImage: "photo") { store.setCover(entry.id, folderID: folderID) }
+                    Button("カバー", systemImage: "photo") { store.setCover(entry.id, folderID: folderID) }
                     Button("外す", systemImage: "minus.circle", role: .destructive) { store.remove([entry.id], from: folderID) }
                 } else {
-                    Button("カードを削除", systemImage: "trash", role: .destructive) { delete([entry.id]) }
+                    Button("削除", systemImage: "trash", role: .destructive) { delete([entry.id]) }
                 }
             }
     }
@@ -293,3 +296,13 @@ struct CollectionScreen: View {
         gameCards = complete; showGame = true
     }
 }
+
+#if DEBUG
+extension CollectionScreen {
+    static func copyReview(flow: LearningFlow, store: CollectionStore, folder: Bool) -> Self {
+        var view = Self(flow: flow, store: store)
+        if folder { view._folderID = State(initialValue: store.destination.id) }
+        return view
+    }
+}
+#endif

@@ -17,6 +17,7 @@ enum JapaneseSpeechMode { case word, explanation }
     private var watchdog: Task<Void, Never>?
     private var requestedAt: ContinuousClock.Instant?
     @Published private(set) var isSpeaking = false
+    @Published private(set) var completedPlaybackCount = 0
     @Published private(set) var selectedVoiceName = ""
     @Published private(set) var pronunciationStatus = ""
     @Published private(set) var lastStartLatencyMilliseconds: Double?
@@ -159,6 +160,7 @@ enum JapaneseSpeechMode { case word, explanation }
     }
     private func finish(_ finished: Bool) {
         guard activeID != nil else { return }
+        if finished { completedPlaybackCount += 1 }
         let completedPlan = currentPlan
         activeID = nil; activeUtterance = nil; currentPlan = nil; player = nil; watchdog?.cancel(); watchdog = nil
         isSpeaking = false; SpeechAudioCoordinator.shared.end(self)

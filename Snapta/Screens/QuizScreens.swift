@@ -22,7 +22,7 @@ struct WordMeaningContent: View {
             VStack(alignment: .leading, spacing: 16) {
                 section("意味", text: entry.meaningText)
                 if entry.explanationText != nil || entry.exampleText != nil || !(entry.note ?? "").isEmpty {
-                    DisclosureGroup("もっと見る") {
+                    DisclosureGroup("もっと") {
                         VStack(alignment: .leading, spacing: 16) {
                 if let explanation = entry.explanationText { section("説明", text: explanation) }
                 if let example = entry.exampleText { section("例文", text: "「\(example)」") }
@@ -45,7 +45,7 @@ struct WordMeaningContent: View {
 
     private func section(_ title: String, text: String) -> some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text(title).font(.subheadline.weight(.bold)).foregroundStyle(SnaptaTheme.moss)
+            if title != "意味" { Text(title).font(.subheadline.weight(.bold)).foregroundStyle(SnaptaTheme.moss) }
             Text(text).font(.body).foregroundStyle(SnaptaTheme.ink).lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
         }.frame(maxWidth: .infinity, alignment: .leading)
@@ -62,7 +62,7 @@ struct SavedScreen: View {
             }.padding(.horizontal, 20).padding(.vertical, 24)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            PrimaryButton("遊ぶ", icon: "rectangle.stack.fill") {
+            PrimaryButton("あそぶ", icon: "rectangle.stack.fill") {
                 flow.go(.quiz)
             }
             .padding(.horizontal, 20).padding(.vertical, 12)
@@ -118,6 +118,9 @@ struct QuizScreen: View {
             let remaining = game.cards.filter { $0.id != game.currentEntry.id } + [game.currentEntry]
             await speechService.prefetchMeanings(remaining)
         }
+        .overlay(alignment: .bottom) {
+            Color.clear.frame(width: 1, height: 1).accessibilityElement().accessibilityLabel(speechService.isSpeaking ? "再生中" : "停止中").accessibilityIdentifier("game.speech.state").accessibilityValue(ProcessInfo.processInfo.environment["SNAPTA_UI_TESTING"] == "1" ? String(speechService.completedPlaybackCount) : "")
+        }
         .onDisappear { speechService.stop() }
         .onChange(of: isMuted) { _, muted in
             if muted {
@@ -145,7 +148,6 @@ private struct KarutaGameView: View {
     @Binding var isMuted: Bool
     let showsWrittenQuestion: Bool
     let replayQuestion: () -> Void
-    @Environment(\.openSpeechSettings) private var openSpeechSettings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var collisionCardID: UUID?
@@ -156,7 +158,7 @@ private struct KarutaGameView: View {
         VStack(spacing: 3) {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(game.phase == .listening ? "聞いて…" : "札を選ぼう")
+                    Text(game.phase == .listening ? "聞いて…" : "札をとる")
                         .font(SnaptaTheme.mincho(18, weight: .semibold))
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -164,13 +166,13 @@ private struct KarutaGameView: View {
                 .layoutPriority(1)
                 Spacer()
                 Button(action: replayQuestion) {
-                    Image(systemName: "arrow.counterclockwise")
+                    Label("聞く", systemImage: "speaker.wave.2.fill")
                         .font(.system(size: 16, weight: .semibold))
-                        .frame(width: 44, height: 44)
-                        .background(SnaptaTheme.paperLight, in: Circle())
+                        .padding(.horizontal, 12).frame(minHeight: 44)
+                        .background(SnaptaTheme.paperLight, in: Capsule())
                 }
                 .disabled(isMuted || game.phase == .transitioning)
-                .accessibilityLabel("問題の音声をもう一度聞く")
+                .accessibilityLabel("問題の音声をもう一度聞く").accessibilityIdentifier("game.replay")
 
                 Button { isMuted.toggle() } label: {
                     Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
@@ -178,7 +180,6 @@ private struct KarutaGameView: View {
                         .foregroundStyle(isMuted ? SnaptaTheme.vermilion : SnaptaTheme.indigo)
                         .background(SnaptaTheme.paperLight, in: Circle())
                 }.accessibilityLabel(isMuted ? "音声をオンにする" : "音声をミュート")
-                    .contextMenu { Button("音声設定", systemImage: "slider.horizontal.3") { openSpeechSettings(game.currentEntry) } }
             }.padding(.horizontal, 14).padding(.vertical, 2)
 
             if isMuted || showsWrittenQuestion {
@@ -516,9 +517,16 @@ private struct KarutaResultView: View {
             PaperPanel {
                 VStack(spacing: 18) {
                     Text("結果").font(SnaptaTheme.mincho(27, weight: .semibold))
-                    HStack { metric("正解", "\(result.correctCount)枚"); metric("正答率", result.accuracy.formatted(.percent.precision(.fractionLength(0)))) }
-                    DisclosureGroup("詳しく見る") {
+                    HStack(spacing: 16) {
+                        ForEach(0..<KarutaGameViewModel.roundLimit, id: \.self) { index in
+                            Image(systemName: index < result.correctCount ? "checkmark.seal.fill" : "circle")
+                                .font(.title).foregroundStyle(index < result.correctCount ? SnaptaTheme.moss : SnaptaTheme.ink.opacity(0.3))
+                        }
+                    }.accessibilityHidden(true)
+                    HStack { metric("正解", "\(result.correctCount)枚") }
+                    DisclosureGroup("もっと") {
                         VStack(spacing: 18) {
+                    metric("正答率", result.accuracy.formatted(.percent.precision(.fractionLength(0))))
                     HStack { metric("平均", seconds(result.average)); metric("ベスト", seconds(result.best?.reactionTime ?? 0)) }
                     HStack { metric("連続正解", "\(result.bestStreak)回"); metric("速さ", ReactionSpeedEvaluator.evaluate(result.best?.reactionTime ?? 99).rawValue) }
                     if let best = result.best { row("最速", "\(best.word)  \(seconds(best.reactionTime))") }
@@ -536,3 +544,10 @@ private struct KarutaResultView: View {
     private func row(_ title: String, _ value: String) -> some View { HStack { Text(title); Spacer(); Text(value).fontWeight(.bold) }.font(.system(size: 13)).padding(.vertical, 3) }
     private func seconds(_ value: TimeInterval) -> String { String(format: "%.2f秒", value) }
 }
+
+#if DEBUG
+func copyReviewResult(entries: [KarutaEntry]) -> some View {
+    let answers = entries.map { KarutaReactionRecord(entry: $0, reactionTime: 1.2) }
+    return KarutaResultView(result: KarutaGameResult(answers: answers, attempts: 4, bestStreak: answers.count), close: {})
+}
+#endif

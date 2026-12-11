@@ -30,37 +30,42 @@ extension EnvironmentValues {
 
 struct ControlsTutorial: View {
     let close: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var page = 0
+    @State private var moved = false
+    private let titles = ["右で保存", "つくる", "聞いて、とる"]
+    private let icons = ["rectangle.portrait.on.rectangle.portrait", "camera", "speaker.wave.2"]
     var body: some View {
         NavigationStack {
             JapaneseBackground {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
-                        ScreenHeader(title: "カードを集めよう")
-                        PaperPanel {
-                            VStack(alignment: .leading, spacing: 24) {
-                                tip("hand.draw", "右で保存、左でスキップ", "下のボタンでも操作できます。AI作成では右で採用、左で除外。")
-                                tip("hand.tap", "タップで詳細", "意味、写真の追加、出典を確認できます。")
-                                tip("hand.tap.fill", "長押しで操作", "フォルダやカードの編集・共有・選択。")
-                                tip("play.fill", "写真がそろったら遊ぶ", "問題を聞いて札を横へ払います。VoiceOverでは札を選び、上へスワイプして回答。")
-                                tip("camera", "探してみよう", "写真やイラストを追加して完成。写真は自動公開されません。")
-                            }
-                        }
-                        PrimaryButton("はじめる", action: close)
-                    }.padding(20).frame(maxWidth: SnaptaSpacing.maxContentWidth).frame(maxWidth: .infinity)
-                }
+                VStack(spacing: 32) {
+                    Spacer()
+                    Image(systemName: icons[page]).font(.system(size: 84)).foregroundStyle(SnaptaTheme.indigo)
+                        .frame(height: 160).offset(x: page == 0 && moved ? 50 : 0)
+                        .rotationEffect(.degrees(page == 0 && moved ? 10 : 0))
+                        .accessibilityHidden(true)
+                    Text(titles[page]).font(SnaptaTheme.mincho(26, weight: .semibold)).multilineTextAlignment(.center)
+                    Text(page == 0 ? "ボタンでも保存" : page == 1 ? "写真は自分だけに保存" : "聞き直せます")
+                        .font(.body).multilineTextAlignment(.center)
+                    HStack { ForEach(0..<3) { index in Circle().fill(index == page ? SnaptaTheme.indigo : SnaptaTheme.indigo.opacity(0.2)).frame(width: 8, height: 8) } }.accessibilityLabel("\(page + 1) / 3")
+                    Spacer()
+                    PrimaryButton(page == 2 ? "はじめる" : "次へ") { if page == 2 { close() } else { page += 1 } }
+                }.padding(24).frame(maxWidth: SnaptaSpacing.maxContentWidth).frame(maxWidth: .infinity)
             }.toolbar { ToolbarItem(placement: .cancellationAction) { IconAction("閉じる", systemImage: "xmark", action: close) } }
+            .task(id: page) {
+                moved = false
+                guard page == 0, !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 1).repeatCount(4, autoreverses: true)) { moved = true }
+            }
         }.tint(SnaptaTheme.indigo)
-    }
-    private func tip(_ icon: String, _ title: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 16) {
-            Image(systemName: icon).frame(width: 30).foregroundStyle(SnaptaTheme.indigo).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 8) { Text(title).font(.headline); Text(text).font(.body) }
-        }
     }
 }
 
 /// Display names only. The ranking modes, language identifiers and persisted folder names stay unchanged.
 enum UICopy {
+    static func cardFilter(_ value: String) -> String {
+        switch value { case "完成済み": "完成"; case "探してみよう": "写真なし"; default: value }
+    }
     static func feed(_ value: String) -> String {
         switch value { case "For You": "おすすめ"; case "Trending": "人気"; case "New": "新着"; default: value }
     }

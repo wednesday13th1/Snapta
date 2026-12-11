@@ -66,8 +66,8 @@ private struct PhotoChoiceButton: View {
                     }
                     Circle().stroke(.white.opacity(0.65), lineWidth: 2).frame(width: 76, height: 76)
                 }
-                Text(title).font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
-                    .lineLimit(1).minimumScaleFactor(0.72)
+                if isShutter { Text(title).font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                    .lineLimit(1).minimumScaleFactor(0.72) }
             }
             .frame(minWidth: 112)
         }

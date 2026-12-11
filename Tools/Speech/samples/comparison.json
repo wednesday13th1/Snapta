@@ -1,0 +1,210 @@
+[
+  {
+    "case" : "ja-word",
+    "input" : "あさつゆ",
+    "language" : "ja-JP",
+    "note" : "Mac render, not iPhone listening or physical output latency. Reading\/accent not verified.",
+    "pcm" : {
+      "duration" : 0.88140589569160999,
+      "frames" : 19435,
+      "framesTrimmed" : 0,
+      "peak" : 0.26953125,
+      "rms" : 0.045503728126799849,
+      "sampleRate" : 22050,
+      "sourceDeclaredFrames" : 19435
+    },
+    "quality" : 1,
+    "rateScale" : 0.90000000000000002,
+    "synthesisMilliseconds" : 4713.3887500000001,
+    "variant" : "before",
+    "voiceID" : "com.apple.voice.compact.ja-JP.Kyoko",
+    "voiceName" : "Kyoko",
+    "wav" : "ja-word-before.wav",
+    "word" : "朝露"
+  },
+  {
+    "case" : "ja-word",
+    "input" : "朝露",
+    "language" : "ja-JP",
+    "note" : "Mac render, not iPhone listening or physical output latency. Reading\/accent not verified.",
+    "pcm" : {
+      "duration" : 1.0361451247165532,
+      "frames" : 22847,
+      "framesTrimmed" : 0,
+      "peak" : 0.27130126953125,
+      "rms" : 0.042170398056086196,
+      "sampleRate" : 22050,
+      "sourceDeclaredFrames" : 22847
+    },
+    "quality" : 1,
+    "rateScale" : 0.875,
+    "synthesisMilliseconds" : 115.09275,
+    "variant" : "after",
+    "voiceID" : "com.apple.voice.compact.ja-JP.Kyoko",
+    "voiceName" : "Kyoko",
+    "wav" : "ja-word-after.wav",
+    "word" : "朝露"
+  },
+  {
+    "case" : "ja-meaning",
+    "input" : "光がものに当たって、はね返ること。",
+    "language" : "ja-JP",
+    "note" : "Mac render, not iPhone listening or physical output latency. Reading\/accent not verified.",
+    "pcm" : {
+      "duration" : 3.0060770975056688,
+      "frames" : 66284,
+      "framesTrimmed" : 0,
+      "peak" : 0.30242919921875,
+      "rms" : 0.054595222254033168,
+      "sampleRate" : 22050,
+      "sourceDeclaredFrames" : 66284
+    },
+    "quality" : 1,
+    "rateScale" : 1,
+    "synthesisMilliseconds" : 171.708833,
+    "variant" : "before",
+    "voiceID" : "com.apple.voice.compact.ja-JP.Kyoko",
+    "voiceName" : "Kyoko",
+    "wav" : "ja-meaning-before.wav",
+    "word" : "反射"
+  },
+  {
+    "case" : "ja-meaning",
+    "input" : "光がものに当たって、はね返ること。",
+    "language" : "ja-JP",
+    "note" : "Mac render, not iPhone listening or physical output latency. Reading\/accent not verified.",
+    "pcm" : {
+      "duration" : 3.6831292517006804,
+      "frames" : 81213,
+      "framesTrimmed" : 0,
+      "peak" : 0.31085205078125,
+      "rms" : 0.051716470303503452,
+      "sampleRate" : 22050,
+      "sourceDeclaredFrames" : 81213
+    },
+    "quality" : 1,
+    "rateScale" : 0.875,
+    "synthesisMilliseconds" : 99.724542,
+    "variant" : "after",
+    "voiceID" : "com.apple.voice.compact.ja-JP.Kyoko",
+    "voiceName" : "Kyoko",
+    "wav" : "ja-meaning-after.wav",
+    "word" : "反射"
+  },
+  {
+    "case" : "rate-sweep",
+    "note" : "Listening validation needed; 87.5% is the initial midpoint, not a proven optimum.",
+    "pcm" : {
+      "duration" : 3.6831292517006804,
+      "frames" : 81213,
+      "framesTrimmed" : 0,
+      "peak" : 0.31085205078125,
+      "rms" : 0.051716470303503452,
+      "sampleRate" : 22050,
+      "sourceDeclaredFrames" : 81213
+    },
+    "rateScale" : 0.75,
+    "voiceName" : "Kyoko",
+    "wav" : "ja-meaning-rate-75.wav"
+  },
+  {
+    "case" : "rate-sweep",
+    "note" : "Listening validation needed; 87.5% is the initial midpoint, not a proven optimum.",
+    "pcm" : {
+      "duration" : 3.6831292517006804,
+      "frames" : 81213,
+      "framesTrimmed" : 0,
+      "peak" : 0.31085205078125,
+      "rms" : 0.051716470303503452,
+      "sampleRate" : 22050,
+      "sourceDeclaredFrames" : 81213
+    },
+    "rateScale" : 0.84999999999999998,
+    "voiceName" : "Kyoko",
+    "wav" : "ja-meaning-rate-85.wav"
+  },
+  {
+    "case" : "rate-sweep",
+    "note" : "Listening validation needed; 87.5% is the initial midpoint, not a proven optimum.",
+    "pcm" : {
+      "duration" : 3.6831292517006804,
+      "frames" : 81213,
+      "framesTrimmed" : 0,
+      "peak" : 0.31085205078125,
+      "rms" : 0.051716470303503452,
+      "sampleRate" : 22050,
+      "sourceDeclaredFrames" : 81213
+    },
+    "rateScale" : 0.90000000000000002,
+    "voiceName" : "Kyoko",
+    "wav" : "ja-meaning-rate-90.wav"
+  },
+  {
+    "case" : "rate-sweep",
+    "note" : "Listening validation needed; 87.5% is the initial midpoint, not a proven optimum.",
+    "pcm" : {
+      "duration" : 2.4810430839002269,
+      "frames" : 54707,
+      "framesTrimmed" : 0,
+      "peak" : 0.30145263671875,
+      "rms" : 0.050393212028284243,
+      "sampleRate" : 22050,
+      "sourceDeclaredFrames" : 54707
+    },
+    "rateScale" : 1.1499999999999999,
+    "voiceName" : "Kyoko",
+    "wav" : "ja-meaning-rate-115.wav"
+  },
+  {
+    "audioCreated" : true,
+    "case" : "ssml",
+    "note" : "Experimental; default disabled pending listening validation.",
+    "parserAccepted" : true
+  },
+  {
+    "case" : "en-word",
+    "input" : "reflection",
+    "language" : "ja-JP",
+    "note" : "Mac render, not iPhone listening or physical output latency. Reading\/accent not verified.",
+    "pcm" : {
+      "duration" : 1.1151927437641724,
+      "frames" : 24590,
+      "framesTrimmed" : 0,
+      "peak" : 0.29815673828125,
+      "rms" : 0.049673279199253392,
+      "sampleRate" : 22050,
+      "sourceDeclaredFrames" : 24590
+    },
+    "quality" : 1,
+    "rateScale" : 0.90000000000000002,
+    "synthesisMilliseconds" : 204.979209,
+    "variant" : "before",
+    "voiceID" : "com.apple.voice.compact.ja-JP.Kyoko",
+    "voiceName" : "Kyoko",
+    "wav" : "en-word-before.wav",
+    "word" : "reflection"
+  },
+  {
+    "case" : "en-word",
+    "input" : "reflection",
+    "language" : "en-US",
+    "note" : "Mac render, not iPhone listening or physical output latency. Reading\/accent not verified.",
+    "pcm" : {
+      "duration" : 1.1597732426303855,
+      "frames" : 25573,
+      "framesTrimmed" : 0,
+      "peak" : 0.68621826171875,
+      "rms" : 0.11639857521843122,
+      "sampleRate" : 22050,
+      "sourceDeclaredFrames" : 25573
+    },
+    "quality" : 1,
+    "rateScale" : 0.875,
+    "synthesisMilliseconds" : 579.00037499999996,
+    "variant" : "after",
+    "voiceID" : "com.apple.voice.compact.en-US.Samantha",
+    "voiceName" : "Samantha",
+    "wav" : "en-word-after.wav",
+    "word" : "reflection"
+  }
+]

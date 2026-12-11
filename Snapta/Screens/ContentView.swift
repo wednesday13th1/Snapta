@@ -1,10 +1,10 @@
 import SwiftUI
 
-private enum AppTab: String, CaseIterable {
-    case home = "見つける"
+enum AppTab: String, CaseIterable {
+    case home = "探す"
     case karuta = "カルタ"
     case add = "追加"
-    case notebook = "コレクション"
+    case notebook = "カード"
 
     var icon: String {
         switch self {
@@ -25,6 +25,7 @@ struct ContentView: View {
     @State private var showAddFlow = false
     @State private var showHomeLearningFlow = false
     @State private var showAddedMessage = false
+    @State private var addedEntryID: UUID?
     @AppStorage("snapta.interface.tutorial.v1") private var hasSeenControls = false
     @State private var showsControls = false
     @State private var showsSpeechSettings = false
@@ -54,7 +55,15 @@ struct ContentView: View {
         .task { if !hasSeenControls { showsControls = true } }
         .overlay(alignment: .top) {
             if showAddedMessage {
-                Text("保存しました")
+                HStack(spacing: 16) {
+                    Text("保存")
+                    if let id = addedEntryID {
+                        Button {
+                            guard collection.deleteCollected([id]) else { return }
+                            flow.deleteRecord(id: id); addedEntryID = nil; showAddedMessage = false
+                        } label: { Image(systemName: "arrow.uturn.backward").frame(width: 44, height: 44) }.accessibilityLabel("元に戻す")
+                    }
+                }
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(SnaptaTheme.indigo)
                     .padding(14).background(SnaptaTheme.paperLight, in: Capsule())
@@ -64,13 +73,14 @@ struct ContentView: View {
         }
         .task(id: showAddedMessage) {
             guard showAddedMessage else { return }
-            do { try await Task.sleep(for: .seconds(3)) } catch { return }
+            do { try await Task.sleep(for: .seconds(6)) } catch { return }
             showAddedMessage = false
         }
         .fullScreenCover(isPresented: $showAddFlow) {
             JapaneseBackground {
                 AddEntryScreen(flow: flow, store: collection, close: { showAddFlow = false }) {
                     showAddFlow = false
+                    addedEntryID = flow.currentEntryID
                     flow.selectNextUnregisteredWord()
                     flow.reset()
                     selectedTab = .notebook
@@ -173,7 +183,7 @@ private struct FlowHeader: View {
     }
 }
 
-private struct BottomNavigation: View {
+struct BottomNavigation: View {
     @Binding var selected: AppTab
     @Binding var showAdd: Bool
     var body: some View {
@@ -205,7 +215,7 @@ private struct BottomNavigation: View {
                     .lineLimit(1).minimumScaleFactor(0.7)
             }.foregroundStyle(selected == tab ? SnaptaTheme.indigo : SnaptaTheme.ink.opacity(0.42))
                 .frame(maxWidth: .infinity, minHeight: 58)
-        }.accessibilityLabel(tab.rawValue).accessibilityAddTraits(selected == tab ? .isSelected : [])
+        }.accessibilityLabel(tab == .home ? "見つける" : tab == .notebook ? "コレクション" : tab.rawValue).accessibilityAddTraits(selected == tab ? .isSelected : [])
     }
 }
 

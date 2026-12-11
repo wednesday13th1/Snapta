@@ -13,21 +13,22 @@ struct PlayHubScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button(showsHome ? "カルタ" : "今日のカード", systemImage: showsHome ? "rectangle.stack" : "house") { showsHome.toggle() }.frame(minHeight: 44)
+                IconAction(showsHome ? "カルタ" : "今日のカード", systemImage: showsHome ? "rectangle.stack" : "house") { showsHome.toggle() }
                 Spacer()
             }.padding(.horizontal, 20).frame(minHeight: 44)
             if showsHome {
                 HomeTabScreen(flow: flow, openKaruta: start, openNotebook: openNotebook, startLearning: startLearning)
             } else {
-                if flow.learnedEntries.isEmpty {
+                if flow.learnedEntries.count < KarutaGameViewModel.minimumCardCount {
                     ScrollView {
                         VStack(spacing: 24) {
                             ScreenHeader(title: "カルタ")
                             PaperPanel {
                                 VStack(spacing: 16) {
+                                    DiscoveryWordCard(entry: OfficialStarterDeck.cards[0].entry).frame(width: 190, height: 250).accessibilityHidden(true)
                                     Text("公式カード").font(SnaptaTheme.mincho(22, weight: .semibold))
                                     Text("32枚")
-                                    PrimaryButton("遊ぶ", icon: "play.fill") { starterGame = true }
+                                    PrimaryButton("あそぶ", icon: "play.fill") { starterGame = true }
                                 }
                             }
                         }.padding(20)

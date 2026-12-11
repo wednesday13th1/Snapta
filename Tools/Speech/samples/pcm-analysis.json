@@ -1,0 +1,112 @@
+[
+  {
+    "file": "en-word-after.wav",
+    "durationSeconds": 1.1597732426303855,
+    "peakNormalized": 0.68621826171875,
+    "rmsNormalized": 0.11639857562172704,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 318.140589569161,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "en-word-before.wav",
+    "durationSeconds": 1.1151927437641724,
+    "peakNormalized": 0.29815673828125,
+    "rmsNormalized": 0.04967327934640875,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 0.0,
+    "trailingBelowThresholdMs": 167.16553287981858,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "ja-meaning-after.wav",
+    "durationSeconds": 3.6831292517006804,
+    "peakNormalized": 0.31085205078125,
+    "rmsNormalized": 0.05171647050628546,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 151.2018140589569,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "ja-meaning-before.wav",
+    "durationSeconds": 3.0060770975056688,
+    "peakNormalized": 0.30242919921875,
+    "rmsNormalized": 0.05459522243032304,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 0.0,
+    "trailingBelowThresholdMs": 146.21315192743765,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "ja-meaning-rate-115.wav",
+    "durationSeconds": 2.481043083900227,
+    "peakNormalized": 0.30145263671875,
+    "rmsNormalized": 0.05039321217861408,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 147.3922902494331,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "ja-meaning-rate-75.wav",
+    "durationSeconds": 3.6831292517006804,
+    "peakNormalized": 0.31085205078125,
+    "rmsNormalized": 0.05171647050628546,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 151.2018140589569,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "ja-meaning-rate-85.wav",
+    "durationSeconds": 3.6831292517006804,
+    "peakNormalized": 0.31085205078125,
+    "rmsNormalized": 0.05171647050628546,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 151.2018140589569,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "ja-meaning-rate-90.wav",
+    "durationSeconds": 3.6831292517006804,
+    "peakNormalized": 0.31085205078125,
+    "rmsNormalized": 0.05171647050628546,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 151.2018140589569,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "ja-meaning-ssml.wav",
+    "durationSeconds": 3.366439909297052,
+    "peakNormalized": 0.305633544921875,
+    "rmsNormalized": 0.054097299496703444,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 161.49659863945578,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "ja-word-after.wav",
+    "durationSeconds": 1.0361451247165532,
+    "peakNormalized": 0.27130126953125,
+    "rmsNormalized": 0.042170398193831914,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 245.2154195011338,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "ja-word-before.wav",
+    "durationSeconds": 0.88140589569161,
+    "peakNormalized": 0.26953125,
+    "rmsNormalized": 0.04550372826422908,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 0.0,
+    "trailingBelowThresholdMs": 164.53514739229024,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  }
+]

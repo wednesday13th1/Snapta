@@ -35,7 +35,7 @@ struct TodayWordScreen: View {
             PaperPanel {
                 VStack(spacing: 28) {
                     VStack(spacing: 8) {
-                        Text("今日のカード")
+                        Text("今日")
                             .font(SnaptaTheme.mincho(21, weight: .semibold))
                             .foregroundStyle(SnaptaTheme.ink)
                     }
@@ -101,7 +101,7 @@ private struct AddKarutaSheet: View {
                 ScrollView {
                     PaperPanel {
                         VStack(spacing: 18) {
-                            Text("カードを作る")
+                            Text("つくる")
                                 .font(SnaptaTheme.mincho(25, weight: .semibold))
                             PhotosPicker(selection: $photoItem, matching: .images) {
                                 ZStack {
@@ -111,17 +111,21 @@ private struct AddKarutaSheet: View {
                                     } else {
                                         VStack(spacing: 10) {
                                             Image(systemName: "photo.badge.plus").font(.system(size: 32))
-                                            Text("画像を選ぶ").font(.system(size: 15, weight: .bold))
+                                            Text("写真").font(.system(size: 15, weight: .bold))
                                         }.foregroundStyle(SnaptaTheme.indigo)
                                     }
                                 }.clipShape(RoundedRectangle(cornerRadius: 6))
                             }
-                            LabeledField(label: "ことば", placeholder: "例：屈折", text: $word)
-                            LabeledField(label: "読み", placeholder: "例：くっせつ", text: $reading)
-                            LabeledField(label: "画像の名前", placeholder: "例：水の中のストロー", text: $imageTitle)
-                            LabeledField(label: "意味", placeholder: "短く、わかりやすい意味", text: $meaning)
-                            LabeledField(label: "説明（任意）", placeholder: "もう少しくわしく", text: $explanation)
-                            LabeledField(label: "例文（任意）", placeholder: "この言葉を使った短い文", text: $example)
+                            LabeledField(label: "ことば", placeholder: "入力", text: $word)
+                            LabeledField(label: "意味", placeholder: "入力", text: $meaning)
+                            DisclosureGroup("もっと") {
+                                VStack(spacing: 18) {
+                                    LabeledField(label: "ふりがな", placeholder: "例：くっせつ", text: $reading)
+                                    LabeledField(label: "写真の名前", placeholder: "例：水の中のストロー", text: $imageTitle)
+                                    LabeledField(label: "説明", placeholder: "もう少しくわしく", text: $explanation)
+                                    LabeledField(label: "例文", placeholder: "この言葉を使った文", text: $example)
+                                }.padding(.vertical, 12)
+                            }.frame(minHeight: 44)
                             PrimaryButton("保存", icon: "plus") {
                                 guard let image else { return }
                                 flow.addEntry(word: word, reading: reading, imageTitle: imageTitle.isEmpty ? "登録した写真" : imageTitle, meaning: meaning, image: image, explanation: explanation, example: example)
@@ -158,3 +162,7 @@ struct LabeledField: View {
         }
     }
 }
+
+#if DEBUG
+func copyReviewLegacyCreate(flow: LearningFlow) -> some View { AddKarutaSheet(flow: flow, isPresented: .constant(true)) }
+#endif

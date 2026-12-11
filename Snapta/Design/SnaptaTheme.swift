@@ -21,7 +21,7 @@ enum SnaptaSpacing {
     static let screenComfortable: CGFloat = 20
     static let section: CGFloat = 24
     static let card: CGFloat = 20
-    static let controlHeight: CGFloat = 52
+    static let controlHeight: CGFloat = 56
     static let maxContentWidth: CGFloat = 600
 }
 
@@ -63,8 +63,17 @@ struct JapaneseBackground<Content: View>: View {
         ZStack {
             SnaptaTheme.paper.ignoresSafeArea()
             SeigaihaPattern().ignoresSafeArea()
-            content
+            content.buttonStyle(SnaptaTouchTargetStyle())
         }
+    }
+}
+
+/// Keep the existing appearance while making text-only actions tappable.
+struct SnaptaTouchTargetStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle()).opacity(!isEnabled ? 0.45 : configuration.isPressed ? 0.7 : 1)
     }
 }
 
@@ -119,9 +128,11 @@ struct PrimaryButton: View {
 }
 
 struct LiftButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .opacity(isEnabled ? 1 : 0.45)
             .scaleEffect(!reduceMotion && configuration.isPressed ? 0.985 : 1)
             .offset(y: !reduceMotion && configuration.isPressed ? -1 : 0)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: configuration.isPressed)

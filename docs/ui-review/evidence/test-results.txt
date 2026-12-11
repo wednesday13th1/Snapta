@@ -1,0 +1,19 @@
+2026-12-11 JST
+Production app: BUILD SUCCEEDED (/tmp/snapta-child-final3-build.log)
+iPhone 17 Pro / iOS 26.5 / com.snapta.uiqa
+XCTest: 4 executed, 0 failures, 116.880 seconds
+  testAIAndTutorial: passed
+  testCreationStartsWithPhoto: passed (save and undo included)
+  testGameReplay: passed (three replay requests and complete game)
+  testSpeechSettings: passed (Japanese/English, speed, baseline/current)
+Result: /tmp/SnaptaUIQA12.xcresult
+Speech policy, verified evidence, alias lookup, cache keys, cancellation: passed
+Collection persistence/dedup/undo and game rules/regression: passed
+Generation schema/model/ranking/cache/exclusion/default review gate: passed
+Dictionary bounded retrieval/provenance/aliases: passed
+Python ML/dictionary tests: 8 passed
+Discovery HTTP response fixtures, review/child eligibility and failure fallback: passed
+PCM: 10 simulator-generated complete cache files, all non-silent, zero clipping samples
+Physical iPhone, subjective audio quality and real child participants: not tested
+Full-screen 30–50% visible-copy reduction: not established
+Targeted disabled-button appearance / AI-tutorial recheck: passed (/tmp/SnaptaUIQA13.xcresult)

@@ -32,7 +32,7 @@ struct GeneratedCardEditor: View {
                                 if entry.dictionaryEntry?.meaningIsVerified != true {
                                     Text("意味・出典は未確認").font(.caption).foregroundStyle(SnaptaTheme.vermilion)
                                 }
-                                if entry.dictionaryEntry?.releaseApproved == false { Text("公開未承認").font(.caption) }
+                                if entry.dictionaryEntry?.releaseApproved == false { Text("まだ公開できません").font(.caption) }
                                 if entry.needsDiscovery {
                                     DisclosureGroup("ヒント") {
                                         Text(entry.dictionaryEntry?.photographable == false ? "意味を表すイラストや写真でも大丈夫。" : entry.discoveryHintText).font(.body).padding(.vertical, 8)
@@ -58,7 +58,7 @@ struct GeneratedCardEditor: View {
                         if !imageCandidates.isEmpty && pendingImage == nil {
                             PaperPanel {
                                 VStack(alignment: .leading, spacing: 12) {
-                                    Text("候補").font(.headline)
+                                    Image(systemName: "photo.on.rectangle").accessibilityLabel("写真の候補")
                                     ScrollView(.horizontal) {
                                         HStack {
                                             ForEach(imageCandidates) { candidate in
@@ -76,18 +76,18 @@ struct GeneratedCardEditor: View {
                         Menu {
                             if UIImagePickerController.isSourceTypeAvailable(.camera) { Button("撮る", systemImage: "camera") { pickerSource = .camera } }
                             Button("写真・イラスト", systemImage: "photo") { pickerSource = .library }
-                        } label: { Label(entry.imageData == nil ? "写真を追加" : "写真を変更", systemImage: "camera").frame(minHeight: 44) }
-                        Text("写真は自動公開されません").font(.caption).foregroundStyle(SnaptaTheme.ink.opacity(0.6))
-                        DisclosureGroup("編集") {
+                        } label: { Label("写真", systemImage: "camera").accessibilityLabel(entry.imageData == nil ? "写真を追加" : "写真を変更").frame(minHeight: 44) }
+                        Text("写真は自分だけに保存").font(.caption).foregroundStyle(SnaptaTheme.ink.opacity(0.6))
+                        DisclosureGroup {
                             VStack(spacing: 12) {
                                 TextField("ことば", text: $entry.word).textFieldStyle(.roundedBorder)
                                 TextField("読み", text: $entry.reading).textFieldStyle(.roundedBorder)
                                 TextField("意味", text: Binding(get: { entry.meaningText }, set: { entry.meaning = $0 }), axis: .vertical).textFieldStyle(.roundedBorder)
                                 TextField("メモ", text: Binding(get: { entry.note ?? "" }, set: { entry.note = $0 }), axis: .vertical).textFieldStyle(.roundedBorder)
                             }.padding(.vertical, 12)
-                        }.frame(minHeight: 44)
+                        } label: { Image(systemName: "pencil").frame(minHeight: 44).accessibilityLabel("編集") }
                         if saveError { Text("保存できません。再試行してください。").foregroundStyle(SnaptaTheme.vermilion) }
-                        PrimaryButton("確認して保存", icon: "checkmark") {
+                        PrimaryButton("保存", icon: "checkmark") {
                             entry.contentReviewedAt = .now
                             if entry.imageData != nil { entry.imageAssessment?.userConfirmed = true }
                             // An edit or newly selected photograph requires new consent before any publication.
@@ -134,3 +134,14 @@ struct GeneratedCardEditor: View {
         self.pendingImage = nil
     }
 }
+
+#if DEBUG
+extension GeneratedCardEditor {
+    static func copyReview(entry: KarutaEntry, photo: UIImage?) -> Self {
+        var view = Self(entry: entry, save: { _ in true })
+        view._pendingImage = State(initialValue: photo)
+        view._pendingData = State(initialValue: photo?.pngData())
+        return view
+    }
+}
+#endif

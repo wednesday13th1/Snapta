@@ -9,9 +9,6 @@ struct WordCard: View {
         VStack(spacing: compact ? 9 : 16) {
             HStack(spacing: 6) {
                 Rectangle().fill(SnaptaTheme.vermilion).frame(width: 18, height: 2)
-                Text("今日のことば")
-                    .font(SnaptaTheme.mincho(compact ? 11 : 13, weight: .semibold))
-                    .tracking(2)
                 Rectangle().fill(SnaptaTheme.vermilion).frame(width: 18, height: 2)
             }
             .foregroundStyle(SnaptaTheme.ink.opacity(0.66))

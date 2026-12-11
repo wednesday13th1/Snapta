@@ -9,6 +9,8 @@ struct GenerationRequest: Sendable {
     var language = "ja"
     var difficulty: Int? = nil
     var count = 10
+    // Explicit review workflow only; never silently recommend the unreviewed import.
+    var includeUnreviewed = false
     var photograph: Data? = nil
     var context: [String] = []
     var excludedWords: Set<String> = []
@@ -102,7 +104,7 @@ actor KarutaGenerationService {
         let clues = try request.photograph.map { try photoClues($0) } ?? []
         let query = String(([request.theme] + request.context + clues).joined(separator: " ").prefix(12000)).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { throw GenerationError.noPhotoClues }
-        let keyData = query + "|\(request.language)|\(request.difficulty ?? 0)|\(request.count)|" + request.excludedWords.sorted().joined(separator: ",") + request.excludedDictionaryIDs.sorted().joined(separator: ",") + request.categoryInterests.sorted(by: { $0.key < $1.key }).description
+        let keyData = String(request.includeUnreviewed) + query + "|\(request.language)|\(request.difficulty ?? 0)|\(request.count)|" + request.excludedWords.sorted().joined(separator: ",") + request.excludedDictionaryIDs.sorted().joined(separator: ",") + request.categoryInterests.sorted(by: { $0.key < $1.key }).description
         let key = SHA256.hash(data: Data(keyData.utf8)).description
         if let cached = cache[key] { return cached }
         let embedding = embedding(for: request.language)
@@ -124,7 +126,8 @@ actor KarutaGenerationService {
         var candidates: [GenerationCandidate] = []
         for word in pool {
             try Task.checkCancellation()
-            guard (word.language ?? "ja") == request.language,
+            guard (request.includeUnreviewed || (word.releaseApproved == true && word.meaningIsVerified)),
+                  (word.language ?? "ja") == request.language,
                   request.difficulty == nil || Self.difficultyBand(word.difficulty) == request.difficulty,
                   !request.excludedDictionaryIDs.contains(word.id),
                   !request.excludedWords.contains(DictionaryIdentity.key(word: word.word, language: word.language)) else { continue }

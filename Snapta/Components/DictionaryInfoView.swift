@@ -4,7 +4,7 @@ import SwiftUI
 struct DictionaryInfoView: View {
     let entry: KarutaEntry
     var body: some View {
-        DisclosureGroup("カード情報") {
+        DisclosureGroup("情報") {
             VStack(alignment: .leading, spacing: 16) {
                 Text(entry.originTitle)
                 if let theme = entry.generationTheme { LabeledContent("テーマ", value: theme) }
@@ -20,7 +20,7 @@ struct DictionaryInfoView: View {
                     if word.categoryStatus != nil { LabeledContent("分類", value: word.categoryStatus == "weak_label" ? "仮分類" : word.categoryStatus == "unclassified" ? "未分類" : "未確認") }
                     LabeledContent("難易度", value: word.difficulty.map { $0 <= 1 ? "初級" : $0 == 2 ? "中級" : "上級" } ?? "未設定")
                     LabeledContent("辞書の画像", value: UICopy.imageStatus(word.imageStatus))
-                    DisclosureGroup("関連情報") {
+                    DisclosureGroup("関連") {
                         VStack(alignment: .leading, spacing: 12) {
                             if let tags = word.tags, !tags.isEmpty { LabeledContent("分類の手がかり", value: tags.joined(separator: "、")) }
                             if let words = word.relatedWords, !words.isEmpty { LabeledContent("関連語", value: words.joined(separator: "、")) }

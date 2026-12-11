@@ -1,0 +1,23 @@
+{
+  "device": "iPhone 17 Pro",
+  "runtime": "iOS 26.5",
+  "viewportPoints": [
+    402,
+    874
+  ],
+  "scale": 3,
+  "colorScheme": "light",
+  "rateScale": 0.875,
+  "gameMuted": true,
+  "appBundleID": "com.snapta.uiqa",
+  "fixtures": "CopyReviewHost actual existing SwiftUI components; controlled data from official starters and bundled unverified seed; static QA close chrome excluded",
+  "normalUserData": "separate bundle; never erased",
+  "baseline": "before/ screenshots and baseline-ui/ snapshot from start of this pass",
+  "excluded": [
+    "card words/readings/meanings",
+    "user text and folder names",
+    "card counts/numeric scores/progress",
+    "important safety/provenance/permission notices",
+    "SF Symbols and VoiceOver-only labels"
+  ]
+}

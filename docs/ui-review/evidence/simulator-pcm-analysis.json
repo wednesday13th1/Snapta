@@ -1,0 +1,102 @@
+[
+  {
+    "file": "cache-0.wav",
+    "durationSeconds": 5.335827664399093,
+    "peakNormalized": 0.290740966796875,
+    "rmsNormalized": 0.05771851345258382,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 15.10204081632653,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "cache-1.wav",
+    "durationSeconds": 4.9570068027210885,
+    "peakNormalized": 0.309967041015625,
+    "rmsNormalized": 0.058166260024600194,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 18.276643990929706,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "cache-2.wav",
+    "durationSeconds": 3.4909750566893423,
+    "peakNormalized": 0.33563232421875,
+    "rmsNormalized": 0.0522213558238893,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 17.414965986394556,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "cache-3.wav",
+    "durationSeconds": 0.41138321995464855,
+    "peakNormalized": 0.30926513671875,
+    "rmsNormalized": 0.04758900311378209,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 18.730158730158728,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "cache-4.wav",
+    "durationSeconds": 2.3476643990929706,
+    "peakNormalized": 0.3040771484375,
+    "rmsNormalized": 0.07199411580654629,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 17.188208616780045,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "cache-5.wav",
+    "durationSeconds": 0.6063945578231292,
+    "peakNormalized": 0.667236328125,
+    "rmsNormalized": 0.131520325552506,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 24.17233560090703,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "cache-6.wav",
+    "durationSeconds": 0.5812244897959183,
+    "peakNormalized": 0.3253173828125,
+    "rmsNormalized": 0.04855455085237353,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 22.17687074829932,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "cache-7.wav",
+    "durationSeconds": 3.118095238095238,
+    "peakNormalized": 0.289459228515625,
+    "rmsNormalized": 0.05678913569470274,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 21.904761904761905,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "cache-8.wav",
+    "durationSeconds": 0.6373242630385487,
+    "peakNormalized": 0.32830810546875,
+    "rmsNormalized": 0.05662877212625888,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 0.0,
+    "trailingBelowThresholdMs": 23.5827664399093,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  },
+  {
+    "file": "cache-9.wav",
+    "durationSeconds": 3.1005895691609977,
+    "peakNormalized": 0.2794189453125,
+    "rmsNormalized": 0.05718138962244451,
+    "clippedSamples": 0,
+    "leadingBelowThresholdMs": 60.0,
+    "trailingBelowThresholdMs": 19.319727891156464,
+    "note": "Silence threshold is -60dBFS approximately; not proof of complete pronunciation. No frames trimmed."
+  }
+]

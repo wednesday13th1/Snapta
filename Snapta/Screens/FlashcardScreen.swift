@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct FlashcardScreen: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject var flow: LearningFlow
     @State private var page = 0
     @State private var showBack = false
@@ -42,7 +43,7 @@ struct FlashcardScreen: View {
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(entry.word)
             .accessibilityHint("タップで表裏を切り替え")
-            .onTapGesture { withAnimation(.easeInOut(duration: 0.4)) { showBack.toggle() } }
+            .onTapGesture { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.4)) { showBack.toggle() } }
             .gesture(DragGesture(minimumDistance: 30).onEnded { value in
                 if value.translation.width < -40 { changePage(by: 1) }
                 if value.translation.width > 40 { changePage(by: -1) }
@@ -71,7 +72,6 @@ struct FlashcardScreen: View {
 
     private var frontPage: some View {
         VStack(spacing: 20) {
-            Text("ことば").font(.system(size: 12, weight: .bold)).tracking(3).foregroundStyle(SnaptaTheme.vermilion)
             Spacer()
             Text(entry.word).font(SnaptaTheme.mincho(48, weight: .semibold)).tracking(6)
             Text(entry.reading).font(.system(size: 14, weight: .medium)).tracking(3).foregroundStyle(SnaptaTheme.ink.opacity(0.5))
