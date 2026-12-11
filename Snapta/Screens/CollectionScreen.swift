@@ -4,6 +4,7 @@ struct CollectionScreen: View {
     @ObservedObject var flow: LearningFlow
     @ObservedObject var store: CollectionStore
     var discover: () -> Void = {}
+    @Environment(\.openSpeechSettings) private var openSpeechSettings
     @Environment(\.openControlsHelp) private var openControlsHelp
     @State private var showsSearch = false
     @State private var cardFilter = "すべて"
@@ -59,10 +60,14 @@ struct CollectionScreen: View {
                                     Button("関連カード", systemImage: "sparkles") { showsGeneration = true }
                                     Button("選択", systemImage: "checkmark.circle") { selecting = true }
                                     Button("単語帳", systemImage: "book.closed") { showNotebook = true }
+                                    Button("音声", systemImage: "speaker.wave.2") { openSpeechSettings(visibleCards.first) }
                                     Button("操作ガイド", systemImage: "questionmark.circle", action: openControlsHelp)
                                 } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44) }.accessibilityLabel("フォルダの操作")
                             } else {
-                                Menu { Button("単語帳", systemImage: "book.closed") { showNotebook = true } } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44) }.accessibilityLabel("その他")
+                                Menu {
+                                    Button("単語帳", systemImage: "book.closed") { showNotebook = true }
+                                    Button("音声", systemImage: "speaker.wave.2") { openSpeechSettings(nil) }
+                                } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44) }.accessibilityLabel("その他")
                             }
                             Button { if currentFolder == nil { renaming = nil; name = ""; naming = true } else if folderID == allCardsID { discover() } else { addingCards = true } } label: { Image(systemName: "plus").frame(width: 44, height: 44) }.accessibilityLabel(currentFolder == nil ? "フォルダを作成" : "追加")
                         }

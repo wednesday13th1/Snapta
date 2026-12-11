@@ -7,6 +7,7 @@ struct PlayHubScreen: View {
     let openNotebook: () -> Void
     let startLearning: () -> Void
     var collection: CollectionStore? = nil
+    @StateObject private var speechPreparation = JapaneseSpeechService()
     @State private var showsHome = false
     @State private var starterGame = false
     var body: some View {
@@ -33,6 +34,11 @@ struct PlayHubScreen: View {
                     }
                 } else { KarutaLandingScreen(flow: flow, start: start) }
             }
+        }
+        .task {
+            guard !UserDefaults.standard.bool(forKey: "snapta.karuta.isMuted") else { return }
+            let entries = flow.learnedEntries.isEmpty ? OfficialStarterDeck.cards.map(\.entry) : flow.learnedEntries
+            await speechPreparation.prefetchMeanings(Array(entries.prefix(4)))
         }
         .fullScreenCover(isPresented: $starterGame) {
             JapaneseBackground {

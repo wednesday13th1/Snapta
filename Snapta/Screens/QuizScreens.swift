@@ -112,6 +112,13 @@ struct QuizScreen: View {
         .task(id: SpeechRequest(entryID: game.currentEntry.id, replayCount: replayCount)) {
             await speakQuestion()
         }
+        .task {
+            guard !isMuted else { return }
+            // Prioritize uncached next prompts; the first question streams immediately through AVSpeechSynthesizer.
+            let remaining = game.cards.filter { $0.id != game.currentEntry.id } + [game.currentEntry]
+            await speechService.prefetchMeanings(remaining)
+        }
+        .onDisappear { speechService.stop() }
         .onChange(of: isMuted) { _, muted in
             if muted {
                 speechService.stop()
@@ -126,7 +133,7 @@ struct QuizScreen: View {
             game.questionDidFinishSpeaking()
             return
         }
-        let finished = await speechService.speakText(game.currentEntry.meaningText)
+        let finished = await speechService.speakMeaning(game.currentEntry)
         guard !Task.isCancelled else { return }
         if !isMuted && !finished { showsWrittenQuestion = true }
         game.questionDidFinishSpeaking()
@@ -138,6 +145,7 @@ private struct KarutaGameView: View {
     @Binding var isMuted: Bool
     let showsWrittenQuestion: Bool
     let replayQuestion: () -> Void
+    @Environment(\.openSpeechSettings) private var openSpeechSettings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @State private var collisionCardID: UUID?
@@ -170,6 +178,7 @@ private struct KarutaGameView: View {
                         .foregroundStyle(isMuted ? SnaptaTheme.vermilion : SnaptaTheme.indigo)
                         .background(SnaptaTheme.paperLight, in: Circle())
                 }.accessibilityLabel(isMuted ? "音声をオンにする" : "音声をミュート")
+                    .contextMenu { Button("音声設定", systemImage: "slider.horizontal.3") { openSpeechSettings(game.currentEntry) } }
             }.padding(.horizontal, 14).padding(.vertical, 2)
 
             if isMuted || showsWrittenQuestion {
@@ -472,7 +481,7 @@ private enum KarutaFeedback {
                 return
             }
             player = try? AVAudioPlayer(contentsOf: url)
-            player?.volume = 0.38
+            if let player { SpeechAudioCoordinator.shared.register(player, baseVolume: 0.38) }
             player?.prepareToPlay()
         }
 

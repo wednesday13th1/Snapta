@@ -27,6 +27,8 @@ struct ContentView: View {
     @State private var showAddedMessage = false
     @AppStorage("snapta.interface.tutorial.v1") private var hasSeenControls = false
     @State private var showsControls = false
+    @State private var showsSpeechSettings = false
+    @State private var speechSettingsEntry: KarutaEntry?
     @State private var dailySummary: DailySummary?
 
     init() {
@@ -46,6 +48,8 @@ struct ContentView: View {
         }
         .tint(SnaptaTheme.indigo)
         .environment(\.openControlsHelp, { showsControls = true })
+        .environment(\.openSpeechSettings, { entry in speechSettingsEntry = entry; showsSpeechSettings = true })
+        .sheet(isPresented: $showsSpeechSettings) { SpeechSettingsScreen(entry: speechSettingsEntry ?? flow.currentEntry) }
         .sheet(isPresented: Binding(get: { showsControls && dailySummary == nil }, set: { showsControls = $0 }), onDismiss: { hasSeenControls = true }) { ControlsTutorial { showsControls = false } }
         .task { if !hasSeenControls { showsControls = true } }
         .overlay(alignment: .top) {

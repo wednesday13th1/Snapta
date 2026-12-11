@@ -14,8 +14,14 @@ struct IconAction: View {
     }
 }
 
+private struct SpeechSettingsKey: EnvironmentKey { static let defaultValue: (KarutaEntry?) -> Void = { _ in } }
+
 private struct ControlsHelpKey: EnvironmentKey { static let defaultValue: () -> Void = {} }
 extension EnvironmentValues {
+    var openSpeechSettings: (KarutaEntry?) -> Void {
+        get { self[SpeechSettingsKey.self] }
+        set { self[SpeechSettingsKey.self] = newValue }
+    }
     var openControlsHelp: () -> Void {
         get { self[ControlsHelpKey.self] }
         set { self[ControlsHelpKey.self] = newValue }

@@ -3,6 +3,7 @@ import SwiftUI
 struct DiscoveryScreen: View {
     @ObservedObject var store: CollectionStore
     @StateObject private var service = DiscoveryService()
+    @Environment(\.openSpeechSettings) private var openSpeechSettings
     @Environment(\.openControlsHelp) private var openControlsHelp
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var mode = "For You"
@@ -39,6 +40,7 @@ struct DiscoveryScreen: View {
                         if let message = service.message {
                             Section { Text(message); Button("再試行") { Task { await service.load() } } }
                         }
+                        Button("音声", systemImage: "speaker.wave.2") { openSpeechSettings(feed.first?.entry) }
                         Button("操作ガイド", systemImage: "questionmark.circle", action: openControlsHelp)
                     } label: { Image(systemName: "line.3.horizontal.decrease").frame(width: 44, height: 44) }.accessibilityLabel("カテゴリーと言語で絞り込む")
                 }
