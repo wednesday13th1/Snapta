@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "dictionarySHA256": "1dbc39a0a38d94adf3e8c67f6d49c842e5965040fded1de43a3b2f303c1fff4c",
+  "sourceSHA256": "ce8d48fc68bb19ed5b934d43173b165c477554ed2aba8464c943ec58ef859da7",
+  "legacySHA256": "a0d3c808feff992c207e8d07a3ee3338cc23e77bc2b09cbd789b75ef3c52f3b3",
+  "importedRecords": 30000,
+  "legacyRecords": 20,
+  "rawRecords": 30020,
+  "searchableWords": 30012,
+  "aliases": 8,
+  "sourceStatuses": {
+    "dictionary_imported_needs_review": 30000
+  },
+  "categoryStatuses": {
+    "unclassified": 11644,
+    "weak_label": 18356
+  },
+  "categories": {
+    "未分類": 11644,
+    "生活・社会": 3598,
+    "文化・歴史": 2667,
+    "植物": 1027,
+    "芸術": 1016,
+    "食文化": 1259,
+    "科学・技術": 3098,
+    "人体・健康": 1082,
+    "動物": 810,
+    "建築・デザイン": 1109,
+    "言葉・表現": 1191,
+    "自然・気象": 1499
+  },
+  "missingReadings": 5978,
+  "unknownDifficulty": 30000,
+  "releaseApproved": 0,
+  "licenseClaims": {
+    "CC-BY-SA-4.0": 30000
+  },
+  "verification": "Source/licensing claims retained as supplied, not independently verified."
+}

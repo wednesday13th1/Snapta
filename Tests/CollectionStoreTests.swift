@@ -5,6 +5,7 @@ struct KarutaEntry: Codable, Equatable, Identifiable {
     var id = UUID()
     var word: String
     var category: String?
+    var dictionaryEntry: DictionaryWord?
     var categoryText: String { category ?? "理科" }
 }
 
@@ -86,6 +87,30 @@ struct CollectionStoreTests {
         precondition(protected.error != nil && protected.createFolder("Must not overwrite") == nil)
         let preservedBytes = try Data(contentsOf: corrupt)
         precondition(preservedBytes == corruptBytes)
+        // Generated batches commit folder + cards atomically and deduplicate normalized words.
+        let batch = CollectionStore(url: root.appendingPathComponent("batch.json"))
+        var own = card; own.creator = "あなた"
+        let deckID = batch.saveBatch([own], folderID: nil, folderName: "発見")!
+        var duplicate = own; duplicate.entry.id = UUID(); duplicate.entry.word = " 反射 "
+        precondition(batch.saveBatch([duplicate], folderID: deckID, folderName: "ignored") == deckID)
+        precondition(batch.savedEntries.count == 1 && batch.folders.first { $0.id == deckID }!.cardIDs.count == 1)
+        var edited = own; edited.entry.category = "自然"
+        precondition(batch.saveBatch([edited], folderID: deckID, folderName: "ignored") != nil)
+        precondition(batch.savedEntries.first!.category == "自然")
+        let dictionaryWord = try JSONDecoder().decode(DictionaryWord.self, from: Data(#"{"id":"ja-test","word":"葉痕"}"#.utf8))
+        var dictionaryCard = science; dictionaryCard.entry.dictionaryEntry = dictionaryWord
+        _ = batch.saveBatch([dictionaryCard], folderID: deckID, folderName: "ignored")
+        var renamedDictionaryCard = dictionaryCard; renamedDictionaryCard.entry.id = UUID(); renamedDictionaryCard.entry.word = "編集した名前"
+        _ = batch.saveBatch([renamedDictionaryCard], folderID: deckID, folderName: "ignored")
+        precondition(batch.savedEntries.count == 2, "Dictionary identity survives edited display text")
+        let batchReload = CollectionStore(url: root.appendingPathComponent("batch.json"))
+        precondition(batchReload.savedEntries == batch.savedEntries)
+        batch.recordGame(edited.entry, correct: false)
+        precondition(batch.interestProfile["自然"] == 2)
+        batch.recordGame(culture.entry, correct: true)
+        precondition(batch.ranked([culture], mode: "For You").count == 1, "A game event must not dismiss discovery cards")
+        precondition(failing.saveBatch([own], folderID: nil, folderName: "Must fail") == nil)
+        precondition(failing.folders.count == 1 && failing.savedEntries.isEmpty)
         print("CollectionStore: persistence, deduplication, undo, membership, covers, ranking, failure recovery passed")
     }
 }

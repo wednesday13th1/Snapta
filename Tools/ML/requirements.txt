@@ -1,0 +1,7 @@
+# Optional export environment. The app and seed training do not require these downloads.
+torch==2.5.1
+transformers==4.51.3
+sentence-transformers==4.1.0
+coremltools==8.3.0
+numpy==1.26.4
+Pillow==11.2.1

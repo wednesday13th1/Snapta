@@ -3,17 +3,18 @@ import Foundation
 /// Only the publishable key belongs in the app. Never configure a service-role key here.
 @MainActor
 final class DiscoveryService: ObservableObject {
-    @Published private(set) var cards: [PublicCard] = []
+    @Published private(set) var cards: [PublicCard] = OfficialStarterDeck.cards
     @Published private(set) var loading = false
     @Published private(set) var message: String?
 
     func load() async {
         guard !loading else { return }
+        message = nil
         guard let raw = Bundle.main.object(forInfoDictionaryKey: "SNAPTA_SUPABASE_URL") as? String,
               let base = URL(string: raw), base.scheme == "https",
               let key = Bundle.main.object(forInfoDictionaryKey: "SNAPTA_SUPABASE_PUBLISHABLE_KEY") as? String,
               !key.isEmpty, key.hasPrefix("sb_publishable_") else {
-            message = "公開カードは準備中です。自分で見つけた言葉は、追加から集められます。"
+            message = "公開カードは準備中です。公式カードで遊べます。"
             return
         }
         loading = true
@@ -44,12 +45,16 @@ final class DiscoveryService: ObservableObject {
                 return date
             }
             let rows = try decoder.decode([Row].self, from: data)
-            cards = rows.map { row in
+            let published = rows.map { row in
                 var entry = row.entry; entry.id = row.id
                 return PublicCard(entry: entry, creator: row.creator, language: row.language,
                                   createdAt: row.createdAt, saves: row.saves, allowsRemix: row.allowsRemix)
             }
-            message = cards.isEmpty ? "公開されたカードはまだありません。" : nil
+            let officialIDs = Set(OfficialStarterDeck.cards.map(\.id))
+            cards = OfficialStarterDeck.cards + published.filter {
+                !officialIDs.contains($0.id) && ($0.entry.creationMethod != .aiGenerated || ($0.entry.contentReviewedAt != nil && $0.entry.publicationConsentAt != nil && $0.entry.dictionaryEntry?.releaseApproved != false))
+            }
+            message = published.isEmpty ? "公開カードはまだありません。公式カードで遊べます。" : nil
         } catch {
             message = "公開カードを読み込めませんでした。通信を確認して再読み込みしてください。"
         }

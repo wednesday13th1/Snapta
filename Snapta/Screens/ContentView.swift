@@ -60,7 +60,7 @@ struct ContentView: View {
         }
         .fullScreenCover(isPresented: $showAddFlow) {
             JapaneseBackground {
-                AddWordFlowScreen(flow: flow, cancel: { showAddFlow = false }) {
+                AddEntryScreen(flow: flow, store: collection, close: { showAddFlow = false }) {
                     showAddFlow = false
                     flow.selectNextUnregisteredWord()
                     flow.reset()
@@ -97,11 +97,11 @@ struct ContentView: View {
         case .home:
             DiscoveryScreen(store: collection)
         case .karuta:
-            PlayHubScreen(flow: flow, start: startKaruta, openNotebook: { selectedTab = .notebook }, startLearning: { showHomeLearningFlow = true })
+            PlayHubScreen(flow: flow, start: startKaruta, openNotebook: { selectedTab = .notebook }, startLearning: { showHomeLearningFlow = true }, collection: collection)
         case .add:
             Color.clear.onAppear { showAddFlow = true; selectedTab = .home }
         case .notebook:
-            CollectionScreen(flow: flow, store: collection)
+            CollectionScreen(flow: flow, store: collection, discover: { selectedTab = .home })
         }
     }
 
@@ -115,7 +115,7 @@ struct ContentView: View {
                 case .today: EmptyView()
                 case .camera: CameraScreen(flow: flow)
                 case .saved: SavedScreen(flow: flow)
-                case .quiz: QuizScreen(flow: flow)
+                case .quiz: QuizScreen(flow: flow, collection: collection)
                 case .flashcards: FlashcardScreen(flow: flow)
                 }
             }

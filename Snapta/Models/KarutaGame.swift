@@ -69,6 +69,7 @@ struct KarutaGameResult {
 final class KarutaGameViewModel: ObservableObject {
     enum Phase { case listening, playing, transitioning, finished }
 
+    static let minimumCardCount = 2
     static let roundLimit = 4
 
     let cards: [KarutaEntry]
@@ -80,6 +81,7 @@ final class KarutaGameViewModel: ObservableObject {
     @Published private(set) var bestStreak = 0
     @Published private(set) var contactCardID: UUID?
 
+    var responseRecorded: ((KarutaEntry, Bool) -> Void)?
     private let tracker = ReactionTimeTracker()
     private var streak = 0
     private var pendingReaction: TimeInterval?
@@ -113,6 +115,7 @@ final class KarutaGameViewModel: ObservableObject {
     func submit(_ entry: KarutaEntry) -> Bool? {
         guard acceptsInput else { return nil }
         attempts += 1
+        responseRecorded?(currentEntry, entry.id == currentEntry.id)
         contactCardID = nil
         guard entry.id == currentEntry.id else {
             streak = 0

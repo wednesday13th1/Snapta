@@ -1,0 +1,549 @@
+[
+  {
+    "id": "ja_00001",
+    "word": "木漏れ日",
+    "reading": "こもれび",
+    "language": "ja",
+    "definition": "木々の葉の間から差し込む日光",
+    "category": "自然",
+    "tags": [
+      "森林",
+      "光",
+      "葉"
+    ],
+    "difficulty": 1,
+    "visualFeatures": [
+      "木の葉",
+      "光の筋"
+    ],
+    "imageKeywords": [
+      "forest",
+      "sunlight",
+      "canopy"
+    ],
+    "discoveryHint": "晴れた日に木の下を見てみよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00002",
+    "word": "朝露",
+    "reading": "あさつゆ",
+    "language": "ja",
+    "definition": "朝に草木などについている露",
+    "category": "自然",
+    "tags": [
+      "水",
+      "朝",
+      "植物"
+    ],
+    "difficulty": 1,
+    "visualFeatures": [
+      "葉",
+      "水滴"
+    ],
+    "imageKeywords": [
+      "morning",
+      "dew",
+      "leaf"
+    ],
+    "discoveryHint": "朝の草や葉を観察しよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00003",
+    "word": "葉痕",
+    "reading": "ようこん",
+    "language": "ja",
+    "definition": "葉が落ちた後に茎や枝に残る痕跡",
+    "category": "植物",
+    "tags": [
+      "枝",
+      "葉",
+      "冬"
+    ],
+    "difficulty": 3,
+    "visualFeatures": [
+      "枝",
+      "葉の付け根の跡"
+    ],
+    "imageKeywords": [
+      "leaf",
+      "scar",
+      "twig"
+    ],
+    "discoveryHint": "落葉した木の枝を観察しよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00004",
+    "word": "林冠",
+    "reading": "りんかん",
+    "language": "ja",
+    "definition": "森林の上部を覆う樹木の枝葉の層",
+    "category": "植物",
+    "tags": [
+      "森林",
+      "樹木",
+      "葉"
+    ],
+    "difficulty": 3,
+    "visualFeatures": [
+      "樹冠",
+      "連続する枝葉"
+    ],
+    "imageKeywords": [
+      "forest",
+      "canopy"
+    ],
+    "discoveryHint": "木々の上部を見上げよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00005",
+    "word": "気根",
+    "reading": "きこん",
+    "language": "ja",
+    "definition": "地上に伸び出す根",
+    "category": "植物",
+    "tags": [
+      "根",
+      "樹木",
+      "植物"
+    ],
+    "difficulty": 3,
+    "visualFeatures": [
+      "空中に伸びる根"
+    ],
+    "imageKeywords": [
+      "aerial",
+      "roots",
+      "plant"
+    ],
+    "discoveryHint": "植物園などで根の形を観察しよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00006",
+    "word": "年輪",
+    "reading": "ねんりん",
+    "language": "ja",
+    "definition": "樹木の断面に見られる年ごとの成長の輪",
+    "category": "植物",
+    "tags": [
+      "木",
+      "成長",
+      "断面"
+    ],
+    "difficulty": 1,
+    "visualFeatures": [
+      "同心円",
+      "木の断面"
+    ],
+    "imageKeywords": [
+      "tree",
+      "growth",
+      "rings"
+    ],
+    "discoveryHint": "切り株を観察しよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00007",
+    "word": "彩雲",
+    "reading": "さいうん",
+    "language": "ja",
+    "definition": "太陽の近くの雲が虹色に見える現象",
+    "category": "気象",
+    "tags": [
+      "雲",
+      "光",
+      "空"
+    ],
+    "difficulty": 3,
+    "visualFeatures": [
+      "雲",
+      "淡い虹色"
+    ],
+    "imageKeywords": [
+      "iridescent",
+      "cloud"
+    ],
+    "discoveryHint": "太陽を直視せず周囲の雲を観察しよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00008",
+    "word": "幻日",
+    "reading": "げんじつ",
+    "language": "ja",
+    "definition": "太陽の左右付近に明るい光が見える大気光学現象",
+    "category": "気象",
+    "tags": [
+      "氷晶",
+      "光",
+      "空"
+    ],
+    "difficulty": 4,
+    "visualFeatures": [
+      "空",
+      "明るい光点"
+    ],
+    "imageKeywords": [
+      "sundog",
+      "atmospheric",
+      "optics"
+    ],
+    "discoveryHint": "太陽を直視せず空の光を観察しよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00009",
+    "word": "霜柱",
+    "reading": "しもばしら",
+    "language": "ja",
+    "definition": "地中の水分が凍って地表にできる柱状の氷",
+    "category": "気象",
+    "tags": [
+      "冬",
+      "氷",
+      "土"
+    ],
+    "difficulty": 2,
+    "visualFeatures": [
+      "細い氷の柱",
+      "土"
+    ],
+    "imageKeywords": [
+      "needle",
+      "ice",
+      "soil"
+    ],
+    "discoveryHint": "寒い朝に土の表面を観察しよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00010",
+    "word": "波紋",
+    "reading": "はもん",
+    "language": "ja",
+    "definition": "水面に広がる波の模様",
+    "category": "自然",
+    "tags": [
+      "水",
+      "波",
+      "円"
+    ],
+    "difficulty": 1,
+    "visualFeatures": [
+      "水面",
+      "広がる輪"
+    ],
+    "imageKeywords": [
+      "water",
+      "ripples"
+    ],
+    "discoveryHint": "水たまりの波を観察しよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00011",
+    "word": "鬼瓦",
+    "reading": "おにがわら",
+    "language": "ja",
+    "definition": "屋根の棟の端などに取り付ける装飾的な瓦",
+    "category": "建築",
+    "tags": [
+      "屋根",
+      "瓦",
+      "寺院"
+    ],
+    "difficulty": 3,
+    "visualFeatures": [
+      "屋根の端",
+      "装飾瓦"
+    ],
+    "imageKeywords": [
+      "onigawara",
+      "roof",
+      "tile"
+    ],
+    "discoveryHint": "安全な場所から古い建物の屋根を見よう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00012",
+    "word": "欄間",
+    "reading": "らんま",
+    "language": "ja",
+    "definition": "日本建築で鴨居と天井の間などに設ける開口部や装飾",
+    "category": "建築",
+    "tags": [
+      "和室",
+      "木工",
+      "装飾"
+    ],
+    "difficulty": 3,
+    "visualFeatures": [
+      "上部の開口",
+      "木の格子"
+    ],
+    "imageKeywords": [
+      "ranma",
+      "Japanese",
+      "architecture"
+    ],
+    "discoveryHint": "公開されている和室を観察しよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00013",
+    "word": "格子",
+    "reading": "こうし",
+    "language": "ja",
+    "definition": "細い材を縦横などに組み合わせたもの",
+    "category": "建築",
+    "tags": [
+      "木工",
+      "窓",
+      "模様"
+    ],
+    "difficulty": 2,
+    "visualFeatures": [
+      "交差する細い材"
+    ],
+    "imageKeywords": [
+      "wooden",
+      "lattice"
+    ],
+    "discoveryHint": "窓や建物の装飾を見よう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00014",
+    "word": "破風",
+    "reading": "はふ",
+    "language": "ja",
+    "definition": "切妻屋根などの妻側にある屋根端の部分",
+    "category": "建築",
+    "tags": [
+      "屋根",
+      "寺院",
+      "建物"
+    ],
+    "difficulty": 4,
+    "visualFeatures": [
+      "屋根の妻側",
+      "斜めの縁"
+    ],
+    "imageKeywords": [
+      "Japanese",
+      "gable",
+      "hafu"
+    ],
+    "discoveryHint": "建物の屋根の形を観察しよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00015",
+    "word": "飛び石",
+    "reading": "とびいし",
+    "language": "ja",
+    "definition": "庭などで歩くために間隔を空けて置いた石",
+    "category": "文化",
+    "tags": [
+      "庭園",
+      "石",
+      "道"
+    ],
+    "difficulty": 2,
+    "visualFeatures": [
+      "間隔のある石",
+      "庭"
+    ],
+    "imageKeywords": [
+      "Japanese",
+      "garden",
+      "stepping",
+      "stones"
+    ],
+    "discoveryHint": "庭園の小道を見てみよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00016",
+    "word": "青海波",
+    "reading": "せいがいは",
+    "language": "ja",
+    "definition": "半円形の波を重ねて並べた伝統的な文様",
+    "category": "文化",
+    "tags": [
+      "模様",
+      "波",
+      "和柄"
+    ],
+    "difficulty": 3,
+    "visualFeatures": [
+      "重なる半円",
+      "反復模様"
+    ],
+    "imageKeywords": [
+      "seigaiha",
+      "pattern"
+    ],
+    "discoveryHint": "和柄の布や小物を探そう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00017",
+    "word": "市松模様",
+    "reading": "いちまつもよう",
+    "language": "ja",
+    "definition": "異なる色の四角形を交互に並べた模様",
+    "category": "文化",
+    "tags": [
+      "模様",
+      "四角",
+      "和柄"
+    ],
+    "difficulty": 2,
+    "visualFeatures": [
+      "交互の四角形"
+    ],
+    "imageKeywords": [
+      "checkerboard",
+      "pattern"
+    ],
+    "discoveryHint": "布や床の模様を観察しよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00018",
+    "word": "練り切り",
+    "reading": "ねりきり",
+    "language": "ja",
+    "definition": "白あんなどを用いて形を作る和菓子",
+    "category": "文化",
+    "tags": [
+      "和菓子",
+      "あん",
+      "季節"
+    ],
+    "difficulty": 2,
+    "visualFeatures": [
+      "成形された和菓子"
+    ],
+    "imageKeywords": [
+      "nerikiri",
+      "wagashi"
+    ],
+    "discoveryHint": "和菓子店で季節のお菓子を見よう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00019",
+    "word": "層理",
+    "reading": "そうり",
+    "language": "ja",
+    "definition": "堆積物や堆積岩に見られる層状の構造",
+    "category": "地学",
+    "tags": [
+      "岩石",
+      "地層",
+      "堆積"
+    ],
+    "difficulty": 4,
+    "visualFeatures": [
+      "岩の層",
+      "平行な縞"
+    ],
+    "imageKeywords": [
+      "sedimentary",
+      "bedding"
+    ],
+    "discoveryHint": "安全な場所から岩の層を観察しよう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  },
+  {
+    "id": "ja_00020",
+    "word": "柱状節理",
+    "reading": "ちゅうじょうせつり",
+    "language": "ja",
+    "definition": "岩体に発達する柱状の割れ目の構造",
+    "category": "地学",
+    "tags": [
+      "岩石",
+      "冷却",
+      "地形"
+    ],
+    "difficulty": 4,
+    "visualFeatures": [
+      "多角形の岩柱"
+    ],
+    "imageKeywords": [
+      "columnar",
+      "jointing"
+    ],
+    "discoveryHint": "地質展示や安全な展望場所で探そう",
+    "photographable": true,
+    "imageCandidates": [],
+    "imageStatus": "unresolved",
+    "sourceStatus": "manually_authored_unverified"
+  }
+]

@@ -31,7 +31,7 @@ struct SeigaihaPattern: View {
     var body: some View {
         Canvas { context, size in
             let radius: CGFloat = 25
-            for row in -1...Int(size.height / radius) + 1 {
+            for row in -1...Int(size.height / (radius * 0.72)) + 2 {
                 let y = CGFloat(row) * radius * 0.72
                 let offset = row.isMultiple(of: 2) ? 0.0 : radius
                 for column in -1...Int(size.width / (radius * 2)) + 1 {
@@ -119,10 +119,11 @@ struct PrimaryButton: View {
 }
 
 struct LiftButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.985 : 1)
-            .offset(y: configuration.isPressed ? -1 : 0)
-            .animation(.easeOut(duration: 0.16), value: configuration.isPressed)
+            .scaleEffect(!reduceMotion && configuration.isPressed ? 0.985 : 1)
+            .offset(y: !reduceMotion && configuration.isPressed ? -1 : 0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.16), value: configuration.isPressed)
     }
 }

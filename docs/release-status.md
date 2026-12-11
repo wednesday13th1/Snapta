@@ -1,3 +1,34 @@
+## 2026-12-11 3万語辞書の組み込み
+
+提供された30,000件と既存20語を読み取り専用のSQLite全文索引へ取り込み。検索対象30,012語、原レコード30,020件を保持。旧IDはaliasで重複除外し、既存Collectionのファイル・保存済みカード内容は変更しない。未検証・公開未承認・仮分類・読みなし・難易度未設定はそのまま保持。全語走査を廃止し、候補を絞ってからJSON読込・推論する。
+
+更新手順とデータ監査は [Tools/ML/README.md](../Tools/ML/README.md#3万語の取り込みと索引の更新) と `Snapta/Resources/snapta_dictionary.json` を参照。以下の20語記載は初期実装時の記録。
+
+## 2026-12-11 AIかるた生成の追加
+
+「追加」から手作り／AI作成を選択。AI作成はテーマ・写真・コレクションを入力し、提供辞書20語から関連語を選択する。写真未設定でも「探してみよう」カードとして保存し、写真追加・ユーザー確認で完成できる。Collectionの状態フィルターと関連カード追加、完成済みのみのゲーム起動に対応。
+
+Create ML分類器は同梱。日本語OS埋め込みが利用できない環境では語句検索と表示する。多言語文章モデルとSigLIP2は呼び出し・取得・変換・事前計算・評価の経路を実装したが、大容量の重みは未導入。元辞書は全件未検証の状態を維持。認証済みのDiscover投稿APIはないため、新規カードのアプリ内公開は未接続。
+
+データ契約、実測の分類結果、導入手順、検証範囲は [Tools/ML/README.md](../Tools/ML/README.md) を参照。
+
+## 2026-12-11 UI/UX更新
+
+- 4タブ・既存配色・フォント・カード部品を維持。青海波の描画行数を修正。
+- Discoverは検索アイコンと統合フィルター、中央カード、Undo／スキップ／保存、保存先Menu。詳細はタップ、左右スワイプには移動・傾きと軽い触覚。Reduce Motionでは移動と傾きを抑制。
+- Collectionはフォルダ一覧とカード一覧を分離。2列カバーグリッド、右上の追加、長押しの編集・共有・削除・複数選択。自作カードを含む「すべてのカード」も保持。
+- 本アイコンは独立した既存単語帳への導線だったため、三点メニューに移して機能を維持。
+- フォルダ詳細は上部に共有・メニュー・追加・検索・ゲーム開始。2枚未満では開始不可、0枚では開始ボタンを非表示。既存ゲームエンジンの1枚セット対応は維持。
+- オリジナル描画画像と実在語の意味を持つ公式32枚を同梱。外部画像の利用なし。画像の実装は`OfficialStarterDeck.swift`。固定UUIDで保存・スキップ履歴を維持し、既存の学習用7語やユーザー保存ファイルには混ぜない。
+- 公開カード未設定・公開カード0件・通信失敗を別メッセージで表示し、公式カードは常に利用可能。検索結果0件と全カード閲覧済みも区別。
+- 初回でもカルタタブから公式セットで即プレイ可能。Collectionが空ならDiscoverへ移動できる。
+- 共有はOS共有シートによるテキスト共有（単語・読み・意味）。公開リンク作成や共同編集は実装しない。
+- 保存スキーマ・保存先の記憶・重複排除・原子的保存・破損ファイル保護は既存処理を使用。
+
+検証: iOS Simulator向けビルド、既存CollectionStore／Karuta回帰テスト成功。SimulatorでDiscover起動と背景を確認。GUI操作ツールからSimulatorを取得できず、連続スワイプ・フォルダ操作・VoiceOver読み上げ・実機ハプティクス・オンライン接続は手動確認が必要。
+
+以下は更新前のリリース範囲・接続契約の記録。上記更新がUIの最新仕様。
+
 # リリース拡張の実装状況
 
 この変更はPhase 1の端末内機能と公開フィードの読み取りクライアントです。全Phaseを完了した状態ではありません。
@@ -65,7 +96,7 @@ APIのURLやキーを設定するだけでは、未実装の認証・公開投�
 
 ```sh
 xcodebuild -project Snapta.xcodeproj -scheme Snapta -sdk iphonesimulator -configuration Debug -derivedDataPath /tmp/snapta-build CODE_SIGNING_ALLOWED=NO build
-swiftc -module-cache-path /tmp/snapta-swift-cache Snapta/Models/CollectionStore.swift Snapta/Models/KarutaGame.swift Tests/CollectionStoreTests.swift Tests/KarutaRegressionTests.swift -o /tmp/snapta-collection-tests
+swiftc -module-cache-path /tmp/snapta-swift-cache Snapta/Models/DictionaryWord.swift Snapta/Models/CollectionStore.swift Snapta/Models/KarutaGame.swift Tests/CollectionStoreTests.swift Tests/KarutaRegressionTests.swift -o /tmp/snapta-collection-tests
 /tmp/snapta-collection-tests
 ```
 

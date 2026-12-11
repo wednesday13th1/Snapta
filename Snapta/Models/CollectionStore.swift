@@ -19,7 +19,7 @@ struct PublicCard: Identifiable, Codable, Equatable {
 }
 
 struct CardInteraction: Codable {
-    enum Kind: String, Codable { case viewed, saved, skipped }
+    enum Kind: String, Codable { case viewed, saved, skipped, folderAdded, answeredCorrectly, answeredIncorrectly }
     var cardID: UUID
     var category: String
     var language: String
@@ -121,7 +121,9 @@ final class CollectionStore: ObservableObject {
     func add(_ ids: Set<UUID>, to folderID: UUID, movingFrom source: UUID? = nil) {
         guard let i = state.folders.firstIndex(where: { $0.id == folderID }) else { return }
         var next = state
+        let newlyAdded = ids.subtracting(next.folders[i].cardIDs)
         next.folders[i].cardIDs.formUnion(ids)
+        for card in next.saved where newlyAdded.contains(card.id) { appendInteraction(card, kind: .folderAdded, to: &next) }
         if let source, source != folderID, let j = next.folders.firstIndex(where: { $0.id == source }) {
             next.folders[j].cardIDs.subtract(ids)
             if let cover = next.folders[j].coverID, ids.contains(cover) { next.folders[j].coverID = nil }
@@ -142,6 +144,62 @@ final class CollectionStore: ObservableObject {
             if let cover = next.folders[index].coverID, ids.contains(cover) { next.folders[index].coverID = nil }
         }
         return commit(next)
+    }
+    /// One atomic transaction for a generated folder, including incomplete cards. Existing words are referenced, never duplicated.
+    @discardableResult func saveBatch(_ cards: [PublicCard], folderID: UUID?, folderName: String) -> UUID? {
+        guard !cards.isEmpty else { return nil }
+        var next = state
+        let target: UUID
+        if let folderID, next.folders.contains(where: { $0.id == folderID }) { target = folderID }
+        else {
+            let trimmed = folderName.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return nil }
+            let folder = CardFolder(name: trimmed); next.folders.append(folder); target = folder.id
+        }
+        guard let index = next.folders.firstIndex(where: { $0.id == target }) else { return nil }
+        var byWord = Dictionary(next.saved.map { (DictionaryIdentity.key(word: $0.entry.word, language: $0.language), $0.id) }, uniquingKeysWith: { first, _ in first })
+        var byDictionary = Dictionary(next.saved.compactMap { card in card.entry.dictionaryEntry.map { ($0.id, card.id) } }, uniquingKeysWith: { first, _ in first })
+        for card in cards {
+            let key = DictionaryIdentity.key(word: card.entry.word, language: card.language)
+            let id = card.entry.dictionaryEntry.flatMap { byDictionary[$0.id] } ?? byWord[key] ?? card.id
+            if let existing = next.saved.firstIndex(where: { $0.id == card.id }), id == card.id, next.saved[existing].creator == "あなた", card.creator == "あなた" {
+                next.saved[existing].entry = card.entry
+                byWord[key] = card.id
+            } else if id == card.id && byWord[key] == nil && !next.saved.contains(where: { $0.id == card.id }) {
+                next.saved.append(card); byWord[key] = card.id
+                appendInteraction(card, kind: .saved, to: &next)
+            }
+            if let dictionaryID = card.entry.dictionaryEntry?.id { byDictionary[dictionaryID] = id }
+            if !next.folders[index].cardIDs.contains(id), let collected = next.saved.first(where: { $0.id == id }) {
+                appendInteraction(collected, kind: .folderAdded, to: &next)
+            }
+            next.folders[index].cardIDs.insert(id)
+        }
+        return commit(next) ? target : nil
+    }
+    @discardableResult func updateSavedEntry(_ entry: KarutaEntry) -> Bool {
+        guard let index = state.saved.firstIndex(where: { $0.id == entry.id }) else { return false }
+        var next = state; next.saved[index].entry = entry
+        return commit(next)
+    }
+    func recordGame(_ entry: KarutaEntry, correct: Bool) {
+        var next = state
+        next.interactions.append(.init(cardID: entry.id, category: entry.categoryText, language: state.saved.first { $0.id == entry.id }?.language ?? "ja", kind: correct ? .answeredCorrectly : .answeredIncorrectly))
+        next.interactions = Array(next.interactions.suffix(2000)); commit(next, preserveUndo: true)
+    }
+    var interestProfile: [String: Double] {
+        state.interactions.reduce(into: [:]) { result, event in
+            let weight: Double
+            switch event.kind {
+            case .saved: weight = 4
+            case .folderAdded: weight = 3
+            case .viewed: weight = 1
+            case .skipped: weight = -2
+            case .answeredIncorrectly: weight = 2
+            case .answeredCorrectly: weight = -0.5
+            }
+            result[event.category, default: 0] += weight
+        }
     }
     func view(_ card: PublicCard) {
         var next = state
@@ -171,7 +229,7 @@ final class CollectionStore: ObservableObject {
     }
     func ranked(_ cards: [PublicCard], mode: String) -> [PublicCard] {
         let savedIDs = Set(state.saved.map(\.id))
-        let dismissed = Set(state.interactions.filter { $0.kind != .viewed }.map(\.cardID))
+        let dismissed = Set(state.interactions.filter { $0.kind == .saved || $0.kind == .skipped }.map(\.cardID))
         let interests = state.interactions.filter { $0.kind == .saved || $0.kind == .viewed }
         func score(_ card: PublicCard) -> Int {
             interests.reduce(0) { result, event in

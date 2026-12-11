@@ -83,10 +83,12 @@ struct QuizScreen: View {
 
     private let onFinish: (() -> Void)?
 
-    init(flow: LearningFlow, entries: [KarutaEntry]? = nil, onFinish: (() -> Void)? = nil) {
+    init(flow: LearningFlow, entries: [KarutaEntry]? = nil, collection: CollectionStore? = nil, onFinish: (() -> Void)? = nil) {
         self.onFinish = onFinish
         self.flow = flow
-        _game = StateObject(wrappedValue: KarutaGameViewModel(entries: entries ?? flow.learnedEntries, initialID: flow.currentEntryID))
+        let model = KarutaGameViewModel(entries: entries ?? flow.learnedEntries, initialID: flow.currentEntryID)
+        model.responseRecorded = { entry, correct in collection?.recordGame(entry, correct: correct) }
+        _game = StateObject(wrappedValue: model)
     }
 
     var body: some View {

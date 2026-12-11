@@ -9,7 +9,9 @@ struct DiscoveryScreen: View {
     @State private var language = "すべて"
     @State private var search = ""
     @State private var detail: PublicCard?
-    @State private var destinationPicker = false
+    @State private var showsSearch = false
+    @State private var remix: KarutaEntry?
+    @State private var pendingRemix: KarutaEntry?
     @State private var feedback: String?
     @GestureState private var drag = CGSize.zero
 
@@ -23,33 +25,37 @@ struct DiscoveryScreen: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                ScreenHeader(title: "Discover", subtitle: "知らない言葉に出会い、集めよう。")
-                TextField("単語を検索", text: $search).textFieldStyle(.roundedBorder)
-                Picker("フィード", selection: $mode) {
-                    ForEach(["For You", "Trending", "New"], id: \.self) { Text($0).tag($0) }
-                }.pickerStyle(.segmented)
                 HStack {
+                    ScreenHeader(title: "Discover")
+                    Button { showsSearch.toggle() } label: { Image(systemName: "magnifyingglass").frame(width: 44, height: 44) }.accessibilityLabel("検索")
                     Menu {
                         Picker("カテゴリー", selection: $category) {
                             ForEach(["すべて"] + Array(Set(service.cards.map { $0.entry.categoryText })).sorted(), id: \.self) { Text($0).tag($0) }
                         }
-                    } label: { Label(category == "すべて" ? "カテゴリー" : category, systemImage: "line.3.horizontal.decrease") }
-                    Spacer()
-                    Menu {
                         Picker("言語", selection: $language) {
                             ForEach(["すべて"] + Array(Set(service.cards.map(\.language))).sorted(), id: \.self) { Text($0).tag($0) }
                         }
-                    } label: { Label(language == "すべて" ? "言語" : language, systemImage: "globe") }
-                }.font(.subheadline)
+                        if let message = service.message {
+                            Section { Text(message); Button("再読み込み") { Task { await service.load() } } }
+                        }
+                    } label: { Image(systemName: "line.3.horizontal.decrease").frame(width: 44, height: 44) }.accessibilityLabel("カテゴリーと言語で絞り込む")
+                }
+                if showsSearch { TextField("単語を検索", text: $search).textFieldStyle(.roundedBorder).frame(minHeight: 44) }
+                Picker("フィード", selection: $mode) {
+                    ForEach(["For You", "Trending", "New"], id: \.self) { Text($0).tag($0) }
+                }.pickerStyle(.segmented)
                 if service.loading { ProgressView().padding() }
+                if let message = service.message {
+                    Text(message).font(.caption).foregroundStyle(SnaptaTheme.ink.opacity(0.6))
+                }
                 if let card = feed.first {
                     VStack(spacing: 12) {
                         KarutaCardView(entry: card.entry, border: SnaptaTheme.indigo)
-                            .frame(width: 210, height: 290)
+                            .frame(width: 260, height: 350)
                             .offset(x: reduceMotion ? 0 : drag.width)
                             .rotationEffect(.degrees(reduceMotion ? 0 : Double(drag.width / 24)))
                             .onTapGesture { store.view(card); detail = card }
-                            .onLongPressGesture { destinationPicker = true }
+
                             .simultaneousGesture(DragGesture(minimumDistance: 20)
                                 .updating($drag) { value, state, _ in
                                     if abs(value.translation.width) > abs(value.translation.height) { state = value.translation }
@@ -59,34 +65,33 @@ struct DiscoveryScreen: View {
                                           abs(value.translation.width) > abs(value.translation.height) else { return }
                                     swipe(card, save: value.translation.width > 0)
                                 })
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("\(card.entry.word)、\(card.entry.reading)、\(card.entry.meaningText)、\(card.creator)")
+                            .accessibilityAddTraits(.isButton)
+                            .accessibilityAction { store.view(card); detail = card }
                             .accessibilityHint("タップで詳細。下のボタンで保存・スキップできます")
                             .accessibilityAction(named: "保存") { swipe(card, save: true) }
                             .accessibilityAction(named: "スキップ") { swipe(card, save: false) }
-                        Text(card.entry.meaningText).multilineTextAlignment(.center)
-                        Text("\(card.language) · \(card.entry.categoryText) · \(card.creator)")
+                        Text("\(card.language) · \(card.entry.categoryText) · \(card.creator) · \(originTitle(card))")
                             .font(.caption).foregroundStyle(SnaptaTheme.ink.opacity(0.6))
-                        HStack(spacing: 24) {
+                        HStack(spacing: 12) {
+                            Button { if store.undoSwipe() != nil { feedback = "元に戻しました" } } label: { Label("Undo", systemImage: "arrow.uturn.backward") }.disabled(store.undo == nil)
                             Button { swipe(card, save: false) } label: { Label("スキップ", systemImage: "xmark") }
                             Button { swipe(card, save: true) } label: { Label("保存", systemImage: "bookmark.fill") }
                         }.buttonStyle(.bordered).controlSize(.large)
                     }.padding(.vertical, 8)
+                    destinationMenu
                 } else if !service.loading {
                     PaperPanel {
                         VStack(spacing: 12) {
                             Image(systemName: "sparkle.magnifyingglass").font(.largeTitle)
-                            Text(service.message ?? "この条件のカードはすべて見ました。絞り込みを変えてみよう。")
+                            Text(search.isEmpty && category == "すべて" && language == "すべて" ? "カードをすべて見ました。Undoで前のカードに戻れます。" : "検索結果がありません。条件を変えてみよう。")
                                 .multilineTextAlignment(.center)
-                            Button("再読み込み") { Task { await service.load() } }
+                            Button("Undo", systemImage: "arrow.uturn.backward") { _ = store.undoSwipe() }.disabled(store.undo == nil).frame(minHeight: 44)
+                            Button("絞り込みをリセット") { search = ""; category = "すべて"; language = "すべて" }.frame(minHeight: 44)
                         }
                     }
                 }
-                HStack {
-                    Button { destinationPicker = true } label: { Label(store.destination.name, systemImage: "folder") }
-                    Spacer()
-                    Button { if store.undoSwipe() != nil { feedback = "元に戻しました" } } label: {
-                        Label("Undo", systemImage: "arrow.uturn.backward")
-                    }.disabled(store.undo == nil)
-                }.font(.subheadline).frame(minHeight: 44)
                 if let feedback { Text(feedback).font(.subheadline).foregroundStyle(SnaptaTheme.moss).accessibilityAddTraits(.updatesFrequently) }
             }.padding(20).frame(maxWidth: SnaptaSpacing.maxContentWidth)
                 .frame(maxWidth: .infinity)
@@ -97,13 +102,33 @@ struct DiscoveryScreen: View {
             do { try await Task.sleep(for: .seconds(2)) } catch { return }
             feedback = nil
         }
-        .sheet(item: $detail) { card in
+        .sheet(item: $remix) { entry in
+            GeneratedCardEditor(entry: entry) { edited in
+                if let existing = store.savedEntries.first(where: { $0.collectionIdentity == edited.collectionIdentity }) {
+                    var replacement = edited; replacement.id = existing.id
+                    return store.updateSavedEntry(replacement)
+                }
+                let card = PublicCard(entry: edited, creator: "あなた", language: edited.dictionaryEntry?.language ?? "ja", createdAt: .now, saves: 0, allowsRemix: false)
+                return store.saveBatch([card], folderID: store.destination.id, folderName: "Saved") != nil
+            }
+        }
+        .sheet(item: $detail, onDismiss: { if let pendingRemix { remix = pendingRemix; self.pendingRemix = nil } }) { card in
             NavigationStack {
                 JapaneseBackground {
                     ScrollView {
                         PaperPanel {
                             VStack(spacing: 16) {
                                 WordMeaningContent(entry: card.entry)
+                                Text(originTitle(card)).font(.caption)
+                                if card.allowsRemix {
+                                    Button("別の写真で集める", systemImage: "camera") {
+                                        var copy = card.entry; copy.id = UUID(); copy.imageData = nil; copy.publicationConsentAt = nil; copy.contentReviewedAt = nil
+                                        copy.isUserCreated = true
+                                        copy.creationMethod = card.entry.creationMethod == .aiGenerated ? .aiGenerated : .userCreated
+                                        copy.remixSourceCardID = card.id; copy.remixCreator = card.creator; copy.remixPermissionGranted = true
+                                        pendingRemix = copy; detail = nil
+                                    }.frame(minHeight: 44)
+                                }
                                 Text("\(card.language) · \(card.creator)").font(.caption)
                             }
                         }.padding(20)
@@ -112,15 +137,25 @@ struct DiscoveryScreen: View {
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("閉じる") { detail = nil } } }
             }.tint(SnaptaTheme.indigo)
         }
-        .confirmationDialog("保存先フォルダ", isPresented: $destinationPicker, titleVisibility: .visible) {
+    }
+    private func originTitle(_ card: PublicCard) -> String {
+        if OfficialStarterDeck.cards.contains(where: { $0.id == card.id }) { return "公式" }
+        return card.entry.creationMethod == nil ? "ユーザー作成" : card.entry.originTitle
+    }
+    private var destinationMenu: some View {
+        Menu {
             ForEach(store.folders) { folder in Button(folder.name) { store.chooseDestination(folder.id) } }
-        }
+        } label: {
+            Label(store.destination.name, systemImage: "folder").font(.subheadline)
+                .frame(minHeight: 44)
+            Image(systemName: "chevron.down").font(.caption)
+        }.accessibilityLabel("保存先、\(store.destination.name)")
     }
     private func swipe(_ card: PublicCard, save: Bool) {
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
             if store.swipe(card, save: save) {
                 feedback = save ? "\(store.destination.name) に保存しました" : "スキップしました"
-                if save { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
             }
         }
     }

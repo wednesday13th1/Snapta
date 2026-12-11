@@ -2,13 +2,13 @@ import SwiftUI
 
 struct ScreenHeader: View {
     let title: String
-    let subtitle: String
+    var subtitle: String = ""
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(SnaptaTheme.mincho(28, weight: .semibold)).foregroundStyle(SnaptaTheme.ink)
                 .lineLimit(1).minimumScaleFactor(0.72)
-            Text(subtitle).font(.system(size: 14, weight: .medium)).foregroundStyle(SnaptaTheme.ink.opacity(0.58))
-                .fixedSize(horizontal: false, vertical: true)
+            if !subtitle.isEmpty { Text(subtitle).font(.system(size: 14, weight: .medium)).foregroundStyle(SnaptaTheme.ink.opacity(0.58))
+                .fixedSize(horizontal: false, vertical: true) }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }

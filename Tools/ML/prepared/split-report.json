@@ -1,0 +1,61 @@
+{
+  "seedSHA256": "a0d3c808feff992c207e8d07a3ee3338cc23e77bc2b09cbd789b75ef3c52f3b3",
+  "dictionaryWords": 20,
+  "sourceStatuses": {
+    "manually_authored_unverified": 20
+  },
+  "groups": {
+    "train": [
+      "ja_00001",
+      "ja_00003",
+      "ja_00005",
+      "ja_00009",
+      "ja_00011",
+      "ja_00013",
+      "ja_00015",
+      "ja_00016",
+      "ja_00019"
+    ],
+    "validation": [
+      "ja_00006",
+      "ja_00008",
+      "ja_00010",
+      "ja_00012",
+      "ja_00017"
+    ],
+    "test": [
+      "ja_00002",
+      "ja_00004",
+      "ja_00007",
+      "ja_00014",
+      "ja_00018",
+      "ja_00020"
+    ]
+  },
+  "counts": {
+    "train": {
+      "地学": 1,
+      "建築": 2,
+      "文化": 2,
+      "植物": 2,
+      "気象": 1,
+      "自然": 1
+    },
+    "validation": {
+      "建築": 1,
+      "文化": 1,
+      "植物": 1,
+      "気象": 1,
+      "自然": 1
+    },
+    "test": {
+      "地学": 1,
+      "建築": 1,
+      "文化": 1,
+      "植物": 1,
+      "気象": 1,
+      "自然": 1
+    }
+  },
+  "warning": "Tiny unverified seed. Metrics are exploratory, not evidence of production accuracy."
+}
