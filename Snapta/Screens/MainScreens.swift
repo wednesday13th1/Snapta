@@ -78,7 +78,7 @@ struct HomeLearningFlowScreen: View {
                 header
                 ScrollView {
                     PaperPanel {
-                        if step == .meaning { meaningStep } else { photoStep }
+                        VStack { if step == .meaning { meaningStep } else { photoStep }; StorageFailureNotice(flow: flow) }
                     }
                     .frame(maxWidth: SnaptaSpacing.maxContentWidth)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -320,7 +320,7 @@ struct NotebookScreen: View {
                     .padding(.top, 4)
                     .padding(.bottom, SnaptaSpacing.compact)
                     .frame(maxWidth: SnaptaSpacing.maxContentWidth)
-                    .frame(maxWidth: .infinity, maxHeight: proxy.size.height, alignment: .top)
+                    .frame(maxWidth: .infinity, maxHeight: LayoutMetrics.length(proxy.size.height), alignment: .top)
                 }
             }
         }
@@ -545,8 +545,9 @@ private struct EditWordRecordScreen: View {
                         Button { pickerSource = UIImagePickerController.isSourceTypeAvailable(.camera) ? .camera : .library } label: {
                             Label("写真", systemImage: "camera.fill").accessibilityLabel("写真を変更").frame(maxWidth: .infinity).frame(height: 46)
                         }
+                        StorageFailureNotice(flow: flow)
                         PrimaryButton("保存") {
-                            flow.updateEntry(id: entry.id, word: word, reading: reading, meaning: meaning, image: image)
+                            guard flow.updateEntry(id: entry.id, word: word, reading: reading, meaning: meaning, image: image) else { return }
                             close()
                         }.disabled(!canSave).opacity(canSave ? 1 : 0.4)
                         Button(role: .destructive) { confirmsDelete = true } label: { Image(systemName: "trash").frame(width: 44, height: 44) }.accessibilityLabel("削除")
@@ -561,7 +562,7 @@ private struct EditWordRecordScreen: View {
                     .ignoresSafeArea(edges: source == .camera ? .all : [])
             }
             .confirmationDialog("削除しますか？", isPresented: $confirmsDelete, titleVisibility: .visible) {
-                Button("削除", role: .destructive) { flow.deleteRecord(id: entry.id); delete() }
+                Button("削除", role: .destructive) { if flow.deleteRecord(id: entry.id) { delete() } }
                 Button("やめる", role: .cancel) {}
             }
         }
@@ -614,7 +615,8 @@ struct AddWordFlowScreen: View {
     @State private var image: UIImage?
     @State private var pickerSource: PickerSource?
     @State private var isSaving = false
-    @FocusState private var inputFocused: Bool
+    private enum Field: Hashable { case word, reading, meaning }
+    @FocusState private var focusedField: Field?
 
     private var canContinue: Bool {
         step == 2
@@ -626,7 +628,7 @@ struct AddWordFlowScreen: View {
         VStack(spacing: 0) {
             HStack {
                 IconAction("閉じる", systemImage: "xmark", action: cancel)
-                if step > 1 { IconAction("戻る", systemImage: "chevron.left") { inputFocused = false; step -= 1 } }
+                if step > 1 { IconAction("戻る", systemImage: "chevron.left") { focusedField = nil; step -= 1 } }
                 Spacer()
                 Text("\(step) / 4").font(.subheadline.weight(.bold))
             }.padding(20)
@@ -640,11 +642,14 @@ struct AddWordFlowScreen: View {
                         if step == 2 {
                             TextField("入力", text: $word)
                                 .font(.title2).padding().background(SnaptaTheme.paper)
-                                .focused($inputFocused)
+                                .focused($focusedField, equals: .word)
+                                .submitLabel(.done).onSubmit { dismissInputKeyboard() }
                                 .accessibilityLabel("言葉を入力")
                             DisclosureGroup("読み") {
                                 TextField("ふりがなを入力", text: $reading)
                                     .font(.body).padding().background(SnaptaTheme.paper)
+                                    .focused($focusedField, equals: .reading)
+                                    .submitLabel(.done).onSubmit { dismissInputKeyboard() }
                                     .accessibilityLabel("ふりがなを入力")
                             }.frame(minHeight: 44)
                         } else if step == 3 {
@@ -652,7 +657,7 @@ struct AddWordFlowScreen: View {
                                 .multilineTextAlignment(.center)
                             TextField("入力", text: $meaning, axis: .vertical)
                                 .lineLimit(3...5).padding().background(SnaptaTheme.paper)
-                                .focused($inputFocused)
+                                .focused($focusedField, equals: .meaning)
                                 .submitLabel(.done)
                                 .onSubmit { dismissInputKeyboard() }
                                 .accessibilityLabel("意味を入力")
@@ -679,18 +684,19 @@ struct AddWordFlowScreen: View {
                                 Label("自分だけ", systemImage: "lock").accessibilityLabel("自分だけに保存").font(.subheadline).foregroundStyle(SnaptaTheme.moss)
                                 Text(meaning).font(.body).lineSpacing(4)
                                     .frame(maxWidth: .infinity, alignment: .leading)
+                                StorageFailureNotice(flow: flow)
                                 PrimaryButton("保存", icon: "plus") {
                                     guard let image, !isSaving else { return }
                                     isSaving = true
                                     // Reuse the existing storage and timestamp (learnedAt).
-                                    flow.addEntry(word: word, reading: reading, imageTitle: word, meaning: meaning, image: image)
+                                    guard flow.addEntry(word: word, reading: reading, imageTitle: word, meaning: meaning, image: image) else { isSaving = false; return }
                                     didAdd()
                                 }.disabled(image == nil || isSaving).accessibilityIdentifier("create.save")
                             }
                         }
                         if step == 2 || step == 3 {
                             PrimaryButton("次へ") {
-                                inputFocused = false
+                                focusedField = nil
                                 word = word.trimmingCharacters(in: .whitespacesAndNewlines)
                                 reading = reading.trimmingCharacters(in: .whitespacesAndNewlines)
                                 meaning = meaning.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -707,17 +713,11 @@ struct AddWordFlowScreen: View {
             }
             .ignoresSafeArea(edges: source == .camera ? .all : [])
         }
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                Spacer()
-                IconAction("閉じる", systemImage: "xmark") { dismissInputKeyboard() }
-            }
-        }
     }
 
     private func dismissInputKeyboard() {
         meaning = meaning.trimmingCharacters(in: .whitespacesAndNewlines)
-        inputFocused = false
+        focusedField = nil
     }
 
     private func openCamera() {

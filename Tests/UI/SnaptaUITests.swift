@@ -99,7 +99,7 @@ final class SnaptaUITests: XCTestCase {
         let word = app.textFields["言葉を入力"]; word.tap(); word.typeText("テストの写真")
         app.buttons["次へ"].tap()
         let meaning = app.textFields["意味を入力"]; meaning.tap(); meaning.typeText("自分で選んだ写真のカード。")
-        app.buttons.matching(NSPredicate(format: "label == %@", "閉じる")).allElementsBoundByIndex.last!.tap()
+        app.staticTexts["意味"].firstMatch.tap()
         app.buttons["次へ"].tap()
         XCTAssertTrue(app.staticTexts["自分だけに保存"].exists)
         capture("Ready to save")

@@ -54,13 +54,15 @@ struct ContentView: View {
         .sheet(isPresented: Binding(get: { showsControls && dailySummary == nil }, set: { showsControls = $0 }), onDismiss: { hasSeenControls = true }) { ControlsTutorial { showsControls = false } }
         .task { if !hasSeenControls { showsControls = true } }
         .overlay(alignment: .top) {
-            if showAddedMessage {
+            if flow.storageError != nil && !showAddFlow && !showHomeLearningFlow {
+                StorageFailureNotice(flow: flow).padding(16).background(SnaptaTheme.paperLight).padding()
+            } else if showAddedMessage {
                 HStack(spacing: 16) {
                     Text("保存")
                     if let id = addedEntryID {
                         Button {
                             guard collection.deleteCollected([id]) else { return }
-                            flow.deleteRecord(id: id); addedEntryID = nil; showAddedMessage = false
+                            guard flow.deleteRecord(id: id) else { return }; addedEntryID = nil; showAddedMessage = false
                         } label: { Image(systemName: "arrow.uturn.backward").frame(width: 44, height: 44) }.accessibilityLabel("元に戻す")
                     }
                 }

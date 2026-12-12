@@ -31,10 +31,11 @@ struct SeigaihaPattern: View {
     var body: some View {
         Canvas { context, size in
             let radius: CGFloat = 25
-            for row in -1...Int(size.height / (radius * 0.72)) + 2 {
+            guard let grid = LayoutMetrics.patternGrid(size: size, radius: radius) else { return }
+            for row in grid.rows {
                 let y = CGFloat(row) * radius * 0.72
                 let offset = row.isMultiple(of: 2) ? 0.0 : radius
-                for column in -1...Int(size.width / (radius * 2)) + 1 {
+                for column in grid.columns {
                     let x = CGFloat(column) * radius * 2 + offset
                     for scale in [1.0, 0.7, 0.4] {
                         let r = radius * scale

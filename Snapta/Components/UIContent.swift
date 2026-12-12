@@ -9,7 +9,7 @@ struct IconAction: View {
         self.title = title; self.systemImage = systemImage; self.action = action
     }
     var body: some View {
-        Button(action: action) { Image(systemName: systemImage).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
+        Button(action: action) { Image(systemName: systemImage).dynamicTypeSize(...DynamicTypeSize.xxxLarge).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
             .accessibilityLabel(title).help(title)
     }
 }

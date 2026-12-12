@@ -126,9 +126,10 @@ private struct AddKarutaSheet: View {
                                     LabeledField(label: "例文", placeholder: "この言葉を使った文", text: $example)
                                 }.padding(.vertical, 12)
                             }.frame(minHeight: 44)
+                            StorageFailureNotice(flow: flow)
                             PrimaryButton("保存", icon: "plus") {
                                 guard let image else { return }
-                                flow.addEntry(word: word, reading: reading, imageTitle: imageTitle.isEmpty ? "登録した写真" : imageTitle, meaning: meaning, image: image, explanation: explanation, example: example)
+                                guard flow.addEntry(word: word, reading: reading, imageTitle: imageTitle.isEmpty ? "登録した写真" : imageTitle, meaning: meaning, image: image, explanation: explanation, example: example) else { return }
                                 isPresented = false
                                 flow.go(.saved)
                             }

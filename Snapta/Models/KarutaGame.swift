@@ -88,7 +88,9 @@ final class KarutaGameViewModel: ObservableObject {
     private let historyKey = "snapta.karuta.reactions.v1"
 
     init(entries: [KarutaEntry], initialID: UUID) {
-        let playable = entries.isEmpty ? [LearningFlow.starterEntries[0]] : entries
+        var seen = Set<UUID>()
+        let unique = entries.filter { seen.insert($0.id).inserted }
+        let playable = unique.isEmpty ? [LearningFlow.starterEntries[0]] : unique
         let first = playable.first(where: { $0.id == initialID }) ?? playable[0]
         let otherCards = playable.filter { $0.id != first.id }.shuffled()
         cards = ([first] + otherCards.prefix(Self.roundLimit - 1)).shuffled()
@@ -161,6 +163,8 @@ struct KarutaBoardLayout {
     let centers: [CGPoint]
 
     init(count: Int, size: CGSize) {
+        guard count > 0 else { cardSize = .zero; centers = []; return }
+        let size = LayoutMetrics.size(size)
         let columns = min(count, 2)
         let rows = (count + 1) / 2
         let availableWidth = size.width - Self.spacing * CGFloat(columns + 1)
@@ -183,6 +187,7 @@ struct KarutaBoardLayout {
     }
 
     static func minimumHeight(for count: Int) -> CGFloat {
+        guard count > 0 else { return 0 }
         let rows = CGFloat((count + 1) / 2)
         return minimumCardHeight * rows + spacing * (rows + 1)
     }

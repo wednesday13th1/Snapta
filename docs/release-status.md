@@ -96,7 +96,7 @@ APIのURLやキーを設定するだけでは、未実装の認証・公開投�
 
 ```sh
 xcodebuild -project Snapta.xcodeproj -scheme Snapta -sdk iphonesimulator -configuration Debug -derivedDataPath /tmp/snapta-build CODE_SIGNING_ALLOWED=NO build
-swiftc -module-cache-path /tmp/snapta-swift-cache Snapta/Models/DictionaryWord.swift Snapta/Models/CollectionStore.swift Snapta/Models/KarutaGame.swift Tests/CollectionStoreTests.swift Tests/KarutaRegressionTests.swift -o /tmp/snapta-collection-tests
+swiftc -module-cache-path /tmp/snapta-swift-cache Snapta/Models/DictionaryWord.swift Snapta/Design/LayoutMetrics.swift Snapta/Models/CollectionStore.swift Snapta/Models/KarutaGame.swift Tests/CollectionStoreTests.swift Tests/KarutaRegressionTests.swift -o /tmp/snapta-collection-tests
 /tmp/snapta-collection-tests
 ```
 

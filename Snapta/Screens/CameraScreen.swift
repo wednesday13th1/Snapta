@@ -23,8 +23,7 @@ struct CameraScreen: View {
             ImagePicker(sourceType: source.uiSource, image: $flow.capturedImage) { didChooseImage in
                 pickerSource = nil
                 if didChooseImage {
-                    flow.saveCapturedImage()
-                    flow.go(.saved)
+                    if flow.saveCapturedImage() { flow.go(.saved) }
                 }
             }
             .ignoresSafeArea(edges: source == .camera ? .all : [])

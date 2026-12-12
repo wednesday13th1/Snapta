@@ -197,7 +197,8 @@ private struct KarutaGameView: View {
 
             GeometryReader { proxy in
                 let minimumHeight = KarutaBoardLayout.minimumHeight(for: game.cards.count)
-                let boardSize = CGSize(width: proxy.size.width, height: max(proxy.size.height, minimumHeight))
+                let viewport = LayoutMetrics.size(proxy.size)
+                let boardSize = CGSize(width: viewport.width, height: max(viewport.height, minimumHeight))
                 let layout = KarutaBoardLayout(count: game.cards.count, size: boardSize)
 
                 ScrollView {
@@ -278,6 +279,7 @@ struct KarutaCardView: View {
 
     var body: some View {
         GeometryReader { card in
+            let size = LayoutMetrics.size(card.size)
             VStack(spacing: 0) {
                 ZStack {
                     SnaptaTheme.paper
@@ -285,10 +287,10 @@ struct KarutaCardView: View {
                         Image(uiImage: image).resizable().scaledToFill()
                     } else {
                         Image(systemName: entry.symbol)
-                            .font(.system(size: min(card.size.width * 0.38, 42), weight: .light))
+                            .font(.system(size: min(max(1, size.width * 0.38), 42), weight: .light))
                             .foregroundStyle(border.opacity(0.76))
                     }
-                }.frame(width: card.size.width, height: card.size.height * 0.60).clipped()
+                }.frame(width: size.width, height: size.height * 0.60).clipped()
                 VStack(spacing: 2) {
                     Text(entry.reading).font(.system(size: 12, weight: .medium))
                         .foregroundStyle(SnaptaTheme.ink.opacity(0.48))
@@ -296,7 +298,7 @@ struct KarutaCardView: View {
                         .foregroundStyle(SnaptaTheme.ink)
                 }
                 .lineLimit(1).minimumScaleFactor(0.62).padding(.horizontal, 7)
-                .frame(width: card.size.width, height: card.size.height * 0.40)
+                .frame(width: size.width, height: size.height * 0.40)
             }
         }
         .background(SnaptaTheme.paperLight).padding(4).background(.white).padding(5).background(border)

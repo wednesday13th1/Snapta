@@ -1,5 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
 import UIKit
+#endif
 
 enum LearningStep: Int, CaseIterable { case today, camera, saved, quiz, flashcards }
 
@@ -12,6 +14,11 @@ final class LearningFlow: ObservableObject {
     @Published var capturedImage: UIImage?
     @Published var quizMessage: String?
     @Published var quizCompleted = false
+    @Published var storageError: String?
+    private let fileURL: URL?
+    private let defaults: UserDefaults
+    private var persistedEntries: [KarutaEntry] = []
+    private var writable = true
 
     let dailyProgress: DailyProgressManager
 
@@ -27,15 +34,23 @@ final class LearningFlow: ObservableObject {
         KarutaEntry(word: "重力", reading: "じゅうりょく", imageTitle: "落ちるりんご", symbol: "arrow.down", meaning: "ものを地面の方へ引っぱる力。", category: "理科", example: "ボールが重力で地面に落ちる。", explanation: "手をはなしたものが落ちるのは、地球に引っぱられるからだよ。")
     ]
 
-    init(dailyProgress: DailyProgressManager) {
+    init(dailyProgress: DailyProgressManager, storageURL: URL? = nil, defaults: UserDefaults = .standard) {
         self.dailyProgress = dailyProgress
+        let target = storageURL ?? Self.storageURL
+        self.fileURL = target; self.defaults = defaults
         let initialEntries: [KarutaEntry]
-        if let saved = Self.loadSavedEntries(), !saved.isEmpty {
+        let loaded = Self.loadSavedEntries(at: target, defaults: defaults)
+        if let saved = loaded, !saved.isEmpty {
             initialEntries = saved
         } else {
             initialEntries = Self.starterEntries
         }
         entries = initialEntries
+        persistedEntries = initialEntries
+        if let target, FileManager.default.fileExists(atPath: target.path), loaded == nil {
+            writable = false
+            storageError = "保存データを読み込めません。元のデータを保護するため保存を停止しています。"
+        }
         let savedDailyWordID = dailyProgress.currentDailyWordID
         currentEntryID = initialEntries.first(where: { $0.id == savedDailyWordID && !$0.isLearned })?.id
             ?? initialEntries.first(where: { !$0.isLearned })?.id
@@ -47,7 +62,7 @@ final class LearningFlow: ObservableObject {
         }
     }
 
-    var currentEntry: KarutaEntry { entries.first(where: { $0.id == currentEntryID }) ?? entries[0] }
+    var currentEntry: KarutaEntry { entries.first(where: { $0.id == currentEntryID }) ?? entries.first ?? Self.starterEntries[0] }
     var word: String { currentEntry.word }
     var learnedEntries: [KarutaEntry] { entries.filter(\.isLearned) }
     var hasUnregisteredWords: Bool { entries.contains(where: { !$0.isLearned }) }
@@ -72,7 +87,8 @@ final class LearningFlow: ObservableObject {
         capturedImage = entry.image
     }
 
-    func addWord(word: String, reading: String, meaning: String, category: String, explanation: String = "", example: String = "") {
+    @discardableResult
+    func addWord(word: String, reading: String, meaning: String, category: String, explanation: String = "", example: String = "") -> Bool {
         let entry = KarutaEntry(
             word: word.trimmingCharacters(in: .whitespacesAndNewlines),
             reading: reading.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -81,10 +97,11 @@ final class LearningFlow: ObservableObject {
         )
         entries.append(entry)
         select(entry)
-        persist()
+        return persist()
     }
 
-    func addEntry(word: String, reading: String, imageTitle: String, meaning: String, image: UIImage, explanation: String = "", example: String = "") {
+    @discardableResult
+    func addEntry(word: String, reading: String, imageTitle: String, meaning: String, image: UIImage, explanation: String = "", example: String = "") -> Bool {
         let entry = KarutaEntry(
             word: word.trimmingCharacters(in: .whitespacesAndNewlines),
             reading: reading.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -94,26 +111,29 @@ final class LearningFlow: ObservableObject {
         )
         entries.append(entry)
         select(entry)
-        persist()
+        return persist()
     }
 
-    func updateNote(_ note: String) {
-        guard let index = entries.firstIndex(where: { $0.id == currentEntryID }) else { return }
+    @discardableResult
+    func updateNote(_ note: String) -> Bool {
+        guard let index = entries.firstIndex(where: { $0.id == currentEntryID }) else { return false }
         entries[index].note = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        persist()
+        return persist()
     }
 
-    func updateEntry(id: UUID, word: String, reading: String, meaning: String, image: UIImage?) {
-        guard let index = entries.firstIndex(where: { $0.id == id }) else { return }
+    @discardableResult
+    func updateEntry(id: UUID, word: String, reading: String, meaning: String, image: UIImage?) -> Bool {
+        guard let index = entries.firstIndex(where: { $0.id == id }) else { return false }
         entries[index].word = word.trimmingCharacters(in: .whitespacesAndNewlines)
         entries[index].reading = reading.trimmingCharacters(in: .whitespacesAndNewlines)
         entries[index].meaning = meaning.trimmingCharacters(in: .whitespacesAndNewlines)
         if let image { entries[index].imageData = image.jpegData(compressionQuality: 0.82) }
-        persist()
+        return persist()
     }
 
-    func deleteRecord(id: UUID) {
-        guard let index = entries.firstIndex(where: { $0.id == id }) else { return }
+    @discardableResult
+    func deleteRecord(id: UUID) -> Bool {
+        guard let index = entries.firstIndex(where: { $0.id == id }) else { return false }
         if entries[index].isUserCreated {
             entries.remove(at: index)
         } else {
@@ -123,14 +143,15 @@ final class LearningFlow: ObservableObject {
         if !entries.contains(where: { $0.id == currentEntryID }), let first = entries.first {
             select(first)
         }
-        persist()
+        return persist()
     }
 
-    func saveCapturedImage() {
-        guard let capturedImage, let index = entries.firstIndex(where: { $0.id == currentEntryID }) else { return }
+    @discardableResult
+    func saveCapturedImage() -> Bool {
+        guard let capturedImage, let index = entries.firstIndex(where: { $0.id == currentEntryID }) else { return false }
         entries[index].imageData = capturedImage.jpegData(compressionQuality: 0.82)
         entries[index].learnedAt = Date()
-        persist()
+        return persist()
     }
 
     /// Completes the home learning flow without creating a duplicate word entry.
@@ -176,20 +197,31 @@ final class LearningFlow: ObservableObject {
     }
     @discardableResult
     private func persist() -> Bool {
-        guard let data = try? JSONEncoder().encode(entries),
-              let storageURL = Self.storageURL else { return false }
-        do {
-            try FileManager.default.createDirectory(
-                at: storageURL.deletingLastPathComponent(),
-                withIntermediateDirectories: true
-            )
-            try data.write(to: storageURL, options: .atomic)
-            UserDefaults.standard.removeObject(forKey: Self.legacyStorageKey)
-            return true
-        } catch {
-            assertionFailure("Failed to save karuta entries: \(error.localizedDescription)")
+        guard writable, let storageURL = fileURL else {
+            restorePersistedEntries()
+            if storageError == nil { storageError = "保存先を利用できません。もう一度お試しください。" }
             return false
         }
+        do {
+            let data = try JSONEncoder().encode(entries)
+            try FileManager.default.createDirectory(at: storageURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: storageURL, options: .atomic)
+            persistedEntries = entries
+            defaults.removeObject(forKey: Self.legacyStorageKey)
+            storageError = nil
+            return true
+        } catch {
+            restorePersistedEntries()
+            storageError = "保存できませんでした。空き容量などを確認して、もう一度お試しください。"
+            return false
+        }
+    }
+
+    private func restorePersistedEntries() {
+        entries = persistedEntries
+        if let entry = entries.first(where: { $0.id == currentEntryID }) ?? entries.first {
+            currentEntryID = entry.id; capturedImage = entry.image
+        } else { capturedImage = nil }
     }
 
     private static var storageURL: URL? {
@@ -198,14 +230,14 @@ final class LearningFlow: ObservableObject {
             .appendingPathComponent(storageFileName, isDirectory: false)
     }
 
-    private static func loadSavedEntries() -> [KarutaEntry]? {
-        if let storageURL,
-           let data = try? Data(contentsOf: storageURL),
-           let saved = try? JSONDecoder().decode([KarutaEntry].self, from: data) {
+    private static func loadSavedEntries(at storageURL: URL?, defaults: UserDefaults) -> [KarutaEntry]? {
+        if let storageURL, FileManager.default.fileExists(atPath: storageURL.path) {
+            guard let data = try? Data(contentsOf: storageURL),
+                  let saved = try? JSONDecoder().decode([KarutaEntry].self, from: data) else { return nil }
             return saved
         }
 
-        guard let legacyData = UserDefaults.standard.data(forKey: legacyStorageKey),
+        guard let legacyData = defaults.data(forKey: legacyStorageKey),
               let saved = try? JSONDecoder().decode([KarutaEntry].self, from: legacyData) else {
             return nil
         }
@@ -217,7 +249,7 @@ final class LearningFlow: ObservableObject {
                     withIntermediateDirectories: true
                 )
                 try legacyData.write(to: storageURL, options: .atomic)
-                UserDefaults.standard.removeObject(forKey: legacyStorageKey)
+                defaults.removeObject(forKey: legacyStorageKey)
             } catch {
                 // Keep the legacy value so migration can be retried without losing data.
             }

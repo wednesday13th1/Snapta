@@ -1,6 +1,13 @@
 import XCTest
 
 final class KeyboardTests: XCTestCase {
+    private func dismissSystemKeyboardTip(_ app: XCUIApplication) {
+        // A fresh simulator can cover the keys with Apple's globe-key onboarding.
+        for host in [app, XCUIApplication(bundleIdentifier: "com.apple.springboard")] {
+            let button = host.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "Continue", "続ける")).firstMatch
+            if button.waitForExistence(timeout: 1) { button.tap() }
+        }
+    }
     func testJapaneseKanaInput() {
         continueAfterFailure = false
         let app = XCUIApplication(bundleIdentifier: "com.snapta.uiqa")
@@ -14,6 +21,7 @@ final class KeyboardTests: XCTestCase {
             XCTAssertTrue(next.exists); next.tap()
         }
         XCTAssertTrue(app.keys["あ"].waitForExistence(timeout: 5))
+        dismissSystemKeyboardTip(app)
         let key = app.keys["あ"]
         print("KANA KEY FRAME " + key.frame.debugDescription)
         let keyboardShot = XCTAttachment(screenshot: app.screenshot()); keyboardShot.name = "Kana before typing"; keyboardShot.lifetime = .keepAlways; add(keyboardShot)
@@ -21,7 +29,7 @@ final class KeyboardTests: XCTestCase {
         print("KANA FIELD BEFORE DISMISS " + String(describing: field.value))
         XCTAssertEqual(field.value as? String, "あ")
         XCTAssertTrue(app.keyboards.firstMatch.exists)
-        app.staticTexts["ことば"].firstMatch.tap()
+        app.staticTexts["2 / 4"].firstMatch.tap()
         XCTAssertFalse(app.keyboards.firstMatch.exists)
         XCTAssertEqual(field.value as? String, "あ")
         field.tap(); XCTAssertTrue(app.keys["あ"].waitForExistence(timeout: 5))
@@ -36,6 +44,7 @@ final class KeyboardTests: XCTestCase {
         let field = app.textFields["言葉を入力"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap(); XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        dismissSystemKeyboardTip(app)
         let latinKey = app.keys.matching(NSPredicate(format: "label ==[c] %@", "a")).firstMatch
         if latinKey.exists {
             latinKey.tap(); XCTAssertTrue(app.keyboards.firstMatch.exists)
@@ -43,7 +52,7 @@ final class KeyboardTests: XCTestCase {
         }
         field.typeText("ことば")
         field.tap(); XCTAssertTrue(app.keyboards.firstMatch.exists)
-        app.staticTexts["ことば"].firstMatch.tap()
+        app.staticTexts["2 / 4"].firstMatch.tap()
         expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.keyboards.firstMatch)
         waitForExpectations(timeout: 5)
         XCTAssertEqual(field.value as? String, "ことば")

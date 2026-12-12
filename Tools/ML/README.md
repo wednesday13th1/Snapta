@@ -106,7 +106,7 @@ xcrun swiftc Snapta/Models/DictionaryWord.swift \
   Tests/ML/GenerationServiceTests.swift -o /tmp/snapta-generation-tests
 /tmp/snapta-generation-tests
 xcrun swiftc Snapta/Models/DictionaryWord.swift \
-  Snapta/Models/CollectionStore.swift Snapta/Models/KarutaGame.swift \
+  Snapta/Design/LayoutMetrics.swift Snapta/Models/CollectionStore.swift Snapta/Models/KarutaGame.swift \
   Tests/CollectionStoreTests.swift Tests/KarutaRegressionTests.swift \
   -o /tmp/snapta-collection-tests
 /tmp/snapta-collection-tests

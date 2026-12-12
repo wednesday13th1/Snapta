@@ -8,11 +8,12 @@ struct DiscoveryWordCard: View {
             .overlay(alignment: .top) {
                 if entry.needsDiscovery {
                     GeometryReader { geometry in
+                        let size = LayoutMetrics.size(geometry.size)
                         VStack(spacing: 8) {
                             Image(systemName: "camera").font(.title)
                             Text("探してみよう").font(.headline)
                         }.multilineTextAlignment(.center).padding(12)
-                            .frame(width: max(1, geometry.size.width - 18), height: max(1, geometry.size.height * 0.6 - 12))
+                            .frame(width: max(1, size.width - 18), height: max(1, size.height * 0.6 - 12))
                             .background(SnaptaTheme.paper).foregroundStyle(SnaptaTheme.indigo)
                             .padding(9)
                     }.accessibilityHidden(true)

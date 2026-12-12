@@ -28,6 +28,8 @@ func verifyKarutaRegression() {
     precondition(game.records.count == 4 && game.attempts == 5)
     precondition(game.result.accuracy == 0.8)
     precondition(game.clearedCardIDs.count == 4)
+    let duplicated = KarutaGameViewModel(entries: cards + cards, initialID: cards[0].id)
+    precondition(Set(duplicated.cards.map(\.id)).count == duplicated.cards.count, "Duplicate saved IDs must not enter the board")
     let single = KarutaGameViewModel(entries: [cards[0]], initialID: cards[0].id)
     single.questionDidFinishSpeaking()
     precondition(single.submit(cards[0]) == true)

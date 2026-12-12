@@ -3,10 +3,11 @@ import SwiftUI
 
 /// Only reachable in the separate QA bundle with SNAPTA_COPY_REVIEW=1. No normal-user storage is reset.
 struct CopyReviewHost: View {
-    static let routes = ["discover", "collection-empty", "collection", "folder", "notebook-list", "notebook-cards", "word-detail", "word-edit", "add-choice", "create-photo", "create-word", "create-meaning", "create-preview", "today", "home", "learn-meaning", "learn-photo", "camera", "saved", "ai-theme", "ai-photo", "ai-folder", "ai-review", "ai-end", "ai-empty", "discovery-card", "photo-confirm", "speech", "tutorial", "game", "result", "flashcard", "dictionary", "word-library", "play-hub", "legacy-create"]
+    static let routes = ["discover", "collection-empty", "collection", "folder", "notebook-list", "notebook-cards", "word-detail", "word-edit", "add-choice", "create-photo", "create-word", "create-meaning", "create-preview", "today", "home", "learn-meaning", "learn-photo", "camera", "saved", "ai-theme", "ai-photo", "ai-folder", "ai-review", "ai-end", "ai-empty", "discovery-card", "photo-confirm", "speech", "tutorial", "game", "result", "flashcard", "dictionary", "word-library", "play-hub", "legacy-create", "save-failure"]
     @StateObject private var flow: LearningFlow
     @StateObject private var emptyFlow: LearningFlow
     @StateObject private var store: CollectionStore
+    @StateObject private var failedFlow: LearningFlow
     @StateObject private var emptyStore: CollectionStore
     @State private var route: Route?
     @State private var tab: AppTab = .home
@@ -27,6 +28,9 @@ struct CopyReviewHost: View {
         let store = CollectionStore(url: root.appendingPathComponent("collection.json"))
         _ = store.saveBatch(Array(OfficialStarterDeck.cards.prefix(2)), folderID: store.destination.id, folderName: "Saved")
         _store = StateObject(wrappedValue: store)
+        let blocker = root.appendingPathComponent("blocked")
+        try? Data("test-only blocker".utf8).write(to: blocker)
+        _failedFlow = StateObject(wrappedValue: LearningFlow(dailyProgress: progress, storageURL: blocker.appendingPathComponent("entries.json"), defaults: UserDefaults(suiteName: "com.snapta.uiqa.copyreview")!))
         _emptyStore = StateObject(wrappedValue: CollectionStore(url: root.appendingPathComponent("empty.json")))
         let data = try! Data(contentsOf: Bundle.main.url(forResource: "snapta_coreml_seed", withExtension: "json")!)
         let word = try! JSONDecoder().decode([DictionaryWord].self, from: data)[0]; self.word = word
@@ -72,6 +76,7 @@ struct CopyReviewHost: View {
         case "game": QuizScreen(flow: flow, entries: flow.entries, onFinish: {})
         case "result": copyReviewResult(entries: flow.entries)
         case "flashcard": FlashcardScreen(flow: flow)
+        case "save-failure": AddWordFlowScreen.copyReview(flow: failedFlow, step: 4, entry: flow.currentEntry)
         case "word-library": WordLibraryScreen(flow: emptyFlow)
         case "play-hub": PlayHubScreen(flow: emptyFlow, start: {}, openNotebook: {}, startLearning: {})
         case "legacy-create": copyReviewLegacyCreate(flow: flow)

@@ -29,7 +29,7 @@ struct DiscoveryScreen: View {
             VStack(spacing: 16) {
                 HStack {
                     ScreenHeader(title: "探す")
-                    Button { showsSearch.toggle() } label: { Image(systemName: "magnifyingglass").frame(width: 44, height: 44) }.accessibilityLabel("検索")
+                    Button { showsSearch.toggle() } label: { Image(systemName: "magnifyingglass").dynamicTypeSize(...DynamicTypeSize.xxxLarge).frame(width: 44, height: 44) }.accessibilityLabel("検索")
                     Menu {
                         Picker("カテゴリー", selection: $category) {
                             ForEach(["すべて"] + Array(Set(service.cards.map { $0.entry.categoryText })).sorted(), id: \.self) { Text($0).tag($0) }
@@ -42,7 +42,7 @@ struct DiscoveryScreen: View {
                         }
                         Button("音声", systemImage: "speaker.wave.2") { openSpeechSettings(feed.first?.entry) }
                         Button("操作ガイド", systemImage: "questionmark.circle", action: openControlsHelp)
-                    } label: { Image(systemName: "line.3.horizontal.decrease").frame(width: 44, height: 44) }.accessibilityLabel("カテゴリーと言語で絞り込む")
+                    } label: { Image(systemName: "line.3.horizontal.decrease").dynamicTypeSize(...DynamicTypeSize.xxxLarge).frame(width: 44, height: 44) }.accessibilityLabel("カテゴリーと言語で絞り込む")
                 }
                 if showsSearch { TextField("単語を検索", text: $search).textFieldStyle(.roundedBorder).frame(minHeight: 44) }
                 Picker("フィード", selection: $mode) {

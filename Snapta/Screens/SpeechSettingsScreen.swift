@@ -26,7 +26,13 @@ struct SpeechSettingsScreen: View {
                         PaperPanel {
                             VStack(spacing: 16) {
                                 Picker("言語", selection: $language) { Text("日本語").tag("ja"); Text("英語").tag("en") }.pickerStyle(.segmented).frame(minHeight: 44).accessibilityIdentifier("speech.language")
-                                HStack { Image(systemName: "tortoise").accessibilityHidden(true); Spacer(); Text(preferences.rateScale.formatted(.percent.precision(.fractionLength(1)))); Image(systemName: "hare").accessibilityHidden(true) }
+                                HStack {
+                                    Image(systemName: "tortoise").dynamicTypeSize(...DynamicTypeSize.xxxLarge).accessibilityHidden(true)
+                                    Spacer()
+                                    Text(preferences.rateScale.formatted(.percent.precision(.fractionLength(1)))).fixedSize(horizontal: true, vertical: false)
+                                    Spacer()
+                                    Image(systemName: "hare").dynamicTypeSize(...DynamicTypeSize.xxxLarge).accessibilityHidden(true)
+                                }
                                 Slider(value: $preferences.rateScale, in: 0.75...1.15, step: 0.025).frame(minHeight: 44).accessibilityLabel("読み上げ速度").accessibilityIdentifier("speech.rate")
                             }
                         }
